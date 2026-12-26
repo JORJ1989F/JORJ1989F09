@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../shared/stamp.js" data-updated="2026-12-25 04:58 ET"></script><script src="../shared/hubpad.js" data-app="elk-river-harvest"></script><script src="pad-config.js"></script><script src="../shared/remote.js" data-store="add" data-dir="elk-river-harvest" data-paths="world.json wv.json buildings.json areas.json class.b64.txt detail.class.b64.txt height.pred.txt detail.height.pred.txt"></script>
+<head><script src="../shared/hubpad.js" data-app="elk-river-harvest"></script><script src="pad-config.js"></script><script src="../shared/remote.js" data-store="add" data-dir="elk-river-harvest" data-paths="world.json wv.json buildings.json areas.json class.b64.txt detail.class.b64.txt height.pred.txt detail.height.pred.txt"></script>
 <!-- Produced by Jack Orville Rose Jr -->
 <meta name="author" content="Jack Orville Rose Jr">
 <meta name="producer" content="Produced by Jack Orville Rose Jr">
@@ -177,7 +177,7 @@ html,body{background:#1B170F}
 
 /* ---- loading + start: the map sheet ---- */
 #loading,#start{background:var(--paper);color:var(--ink);align-items:flex-start;justify-content:center;text-align:left;padding:0 max(24px,8vw)}
-#start{background:rgba(241,234,218,.97)}
+#start{background:rgba(241,234,218,.97);justify-content:safe center;overflow:auto}
 .title{font:700 clamp(44px,8vw,92px)/.92 var(--f-title);letter-spacing:.08em;color:var(--ink);padding-bottom:10px;border-bottom:4px double var(--ink);max-width:14ch}
 .title em{color:var(--ink);font-weight:400}
 .sub{color:var(--ink-2);font:italic 400 17px/1.5 var(--f-body);margin:14px 0 26px;max-width:560px}
@@ -192,6 +192,7 @@ html,body{background:#1B170F}
 #pause{background:rgba(23,19,12,.62);backdrop-filter:none}
 #panel{background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:2px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 #side{background:var(--paper-2);border-right:1px solid var(--ink);padding:18px 0}
+@media(max-height:480px) and (orientation:landscape){#start .title{font-size:34px;line-height:1.05;margin-top:12px}#start .cta{padding:9px 26px}}
 #side h1{font:700 24px/1 var(--f-title);letter-spacing:.12em;color:var(--ink);margin:0 16px 16px;padding-bottom:8px;border-bottom:3px double var(--ink)}
 #side h1 em{color:var(--ink-2);font:italic 400 13px var(--f-body);letter-spacing:.02em;text-transform:none;margin-top:4px}
 .tab{border-radius:0;color:var(--ink-2);padding:11px 16px;border-left:4px solid transparent;font-weight:500}
@@ -270,13 +271,13 @@ table.k td:first-child{color:var(--contour);font:700 14px var(--f-title);letter-
 
 <div id="loading">
   <div class="title">Elk River <em>Valley</em></div>
-  <div class="sub">Loading Kanawha &amp; Clay counties from your West Virginia OpenStreetMap file…</div>
+  <div class="sub">Opening Kanawha and Clay counties…</div>
   <div class="bar"><div id="lbar"></div></div>
   <div id="ltxt">Starting…</div>
 </div>
 <div id="start">
   <div class="title">Elk River <em>Valley</em> Explorer</div>
-  <div class="sub">Clendenin, West Virginia and the Elk River valley — every road, building, business, trail, park and hilltop from your five map files, open world. Walk, drive or fly anywhere.</div>
+  <div class="sub">Clendenin, West Virginia and the Elk River valley — every road, building, business, trail, park and hilltop, all open. Walk, drive or fly anywhere.</div>
   <div style="position:fixed;right:24px;bottom:18px;font-size:15px">Produced by Jack Orville Rose Jr</div>
   <div class="cta">Start exploring</div>
   <div class="keys">
@@ -300,7 +301,7 @@ table.k td:first-child{color:var(--contour);font:700 14px var(--f-title);letter-
     <div class="tab" data-t="ctl">Controls</div>
   </div>
   <div id="content">
-    <div class="pg" id="pg-char"><h2>Your character</h2><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div><canvas id="chPrev" width="300" height="420" style="width:300px;height:420px;border-radius:12px;background:radial-gradient(#3a4652,#161c22);cursor:grab"></canvas><p class="note">Drag to turn. Everything here is generated in code: no scanned faces or real people.</p><p class="note"><a href="people.html" target="_blank" style="color:#f6b73c">Open the people gallery (100 generated townsfolk) ↗</a></p></div><div id="chForm" style="flex:1;min-width:260px"></div></div></div>
+    <div class="pg" id="pg-char"><h2>Your character</h2><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div><canvas id="chPrev" width="300" height="420" style="width:300px;height:420px;border-radius:12px;background:radial-gradient(#3a4652,#161c22);cursor:grab"></canvas><p class="note">Drag to turn.</p><p class="note"><a href="people.html" target="_blank" style="color:#f6b73c">Open the people gallery (100 generated townsfolk) ↗</a></p></div><div id="chForm" style="flex:1;min-width:260px"></div></div></div>
     <div class="pg on" id="pg-game">
       <button class="btn pri" id="resume">Resume</button>
       <h2>View mode</h2>
@@ -357,6 +358,7 @@ table.k td:first-child{color:var(--contour);font:700 14px var(--f-title);letter-
 
 <script src="./vendor/three.min.js"></script>
 <script src="game.js"></script>
+<script src="touch.js"></script>
 <noscript>Map data © OpenStreetMap contributors (ODbL)</noscript>
 </body>
 </html>
