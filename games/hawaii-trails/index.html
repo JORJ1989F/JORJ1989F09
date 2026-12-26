@@ -19,8 +19,8 @@
 <link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/work-sans-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/work-sans-latin-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/fraunces-latin-700-normal.woff2" crossorigin>
-<link rel="prefetch" href="./data/index.json">
-<link rel="prefetch" href="./data/overview.bin">
+<link rel="prefetch" href="./data/index.json" fetchpriority="high">
+<link rel="prefetch" href="./data/overview.bin" fetchpriority="high">
 <link rel="prefetch" href="./data/maplines.bin">
 <script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
 <!-- /speed -->

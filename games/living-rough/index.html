@@ -6,7 +6,6 @@
 <meta name="producer" content="Produced by Jack Orville Rose Jr">
 
 <meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living Rough</title>
 <link rel="stylesheet" href="css/style.css">
@@ -36,6 +35,7 @@
 <script src="../shared/truelight.js" data-look='{"detail":0.6,"scale":0.35,"bump":0.5,"gloss":0.6,"ao":0.9,"radius":0.7,"reach":60,"bounce":0.4,"bloom":0.08,"clarity":0.22,"film":0.15,"calm":0.08,"sharp":0.2,"vig":0,"grain":0,"warm":0}'></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./js/gfx.js">
 <link rel="modulepreload" href="./js/citygen.js">
 <link rel="modulepreload" href="./js/sim.js">
@@ -77,6 +77,9 @@
 <link rel="modulepreload" href="./js/minigames.js">
 <link rel="modulepreload" href="./js/icons.js">
 <link rel="modulepreload" href="./js/phone.js">
+<link rel="preload" as="style" href="./css/style.css">
+<link rel="preload" as="script" href="../shared/ink-emoji/ink.js">
+<link rel="preload" as="script" href="../shared/truelight.js">
 <link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-latin-700-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-latin-400-normal.woff2" crossorigin>

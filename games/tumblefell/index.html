@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
-
 <title>Tumblefell</title>
 <meta name="author" content="Jack Orville Rose Jr">
 <!-- Produced by Jack Orville Rose Jr -->
@@ -86,6 +85,7 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.0
 <script src="../shared/truelight.js" data-look='{"detail":0.2,"scale":0.5,"bump":0.5,"gloss":0.6,"ao":0.9,"radius":0.5,"reach":60,"bounce":0.4,"bloom":0.08,"clarity":0.22,"film":0.15,"calm":0.08,"sharp":0.2,"vig":0,"grain":0,"warm":0}'></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/addons/postprocessing/EffectComposer.js">
 <link rel="modulepreload" href="./vendor/addons/postprocessing/Pass.js">
@@ -100,6 +100,7 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.0
 <link rel="modulepreload" href="./vendor/addons/shaders/PoissonDenoiseShader.js">
 <link rel="modulepreload" href="./vendor/addons/math/SimplexNoise.js">
 <link rel="modulepreload" href="./vendor/addons/shaders/LuminosityHighPassShader.js">
+<link rel="preload" as="script" href="../shared/truelight.js">
 <link rel="preload" as="font" type="font/woff2" href="./fonts/young-serif-latin-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/alegreya-sans-latin-500-normal.woff2" crossorigin>
 <link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="low">

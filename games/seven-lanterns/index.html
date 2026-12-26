@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
-
 <title>Seven Lanterns</title>
 <meta name="author" content="Jack Orville Rose Jr">
 <!-- Produced by Jack Orville Rose Jr -->
@@ -69,9 +68,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0}[hidd
 <script src="../shared/truelight.js" data-look='{"detail":0.2,"scale":0.5,"bump":0.5,"gloss":0.6,"ao":0.9,"radius":0.7,"reach":60,"bounce":0.4,"bloom":0.08,"clarity":0.22,"film":0.15,"calm":0.08,"sharp":0.2,"vig":0,"grain":0,"warm":0}'></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="./vendor/utils/SkeletonUtils.js">
 <link rel="modulepreload" href="./vendor/utils/BufferGeometryUtils.js">
+<link rel="preload" as="style" href="./ui.css">
+<link rel="preload" as="script" href="../shared/truelight.js">
 <link rel="preload" as="script" href="./js/engine.js">
 <link rel="preload" as="script" href="./js/levels.js">
 <link rel="preload" as="script" href="./js/audio.js">
@@ -83,48 +85,48 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0}[hidd
 <link rel="preload" as="font" type="font/woff2" href="./fonts/im-fell-double-pica-sc-latin-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/alegreya-sans-latin-500-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/alegreya-sans-latin-700-normal.woff2" crossorigin>
-<link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="low">
-<link rel="prefetch" href="./assets/hero.glb">
-<link rel="prefetch" href="./assets/spider.glb">
-<link rel="prefetch" href="./assets/moth.glb">
-<link rel="prefetch" href="./assets/eel.glb">
-<link rel="prefetch" href="./assets/guardian.glb">
-<link rel="prefetch" href="./assets/m/lion.glb">
-<link rel="prefetch" href="./assets/m/ornate_war_hammer.glb">
-<link rel="prefetch" href="./assets/m/gothic_statue.glb">
-<link rel="prefetch" href="./assets/m/Lantern_01.glb">
-<link rel="prefetch" href="./assets/m/brass_diya_lantern.glb">
-<link rel="prefetch" href="./assets/m/brass_vase_03.glb">
-<link rel="prefetch" href="./assets/m/planter_pot_clay.glb">
-<link rel="prefetch" href="./assets/m/moon_rock_05.glb">
-<link rel="prefetch" href="./assets/m/rock_07.glb">
-<link rel="preload" as="image" href="./assets/tex/Rock058_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Rock058_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Rock058_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Snow010A_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Snow010A_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Snow010A_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal021_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal021_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal021_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal019_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal019_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Metal019_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Leather001_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Leather001_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/Leather001_p.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_c.webp" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_n.jpg" fetchpriority="low">
-<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_p.jpg" fetchpriority="low">
+<link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="high">
+<link rel="prefetch" href="./assets/hero.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/spider.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/moth.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/eel.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/guardian.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/lion.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/ornate_war_hammer.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/gothic_statue.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/Lantern_01.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/brass_diya_lantern.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/brass_vase_03.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/planter_pot_clay.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/moon_rock_05.glb" fetchpriority="high">
+<link rel="prefetch" href="./assets/m/rock_07.glb" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Rock058_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Rock058_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Rock058_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/japanese_stone_wall_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Snow010A_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Snow010A_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Snow010A_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/large_grey_tiles_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal021_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal021_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal021_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal019_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal019_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Metal019_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/rusty_metal_04_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Leather001_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Leather001_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/Leather001_p.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_n.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/tex/marble_cliff_05_p.jpg" fetchpriority="high">
 <script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
 <!-- /speed -->
 <script type="module">

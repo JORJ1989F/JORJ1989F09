@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
-
 <title>Lantern Lode</title>
 <meta name="author" content="Produced by Jack Orville Rose Jr">
 <!-- Produced by Jack Orville Rose Jr -->
@@ -113,6 +112,7 @@ i.g{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-r
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="modulepreload" href="./js/scene.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./vendor/addons/geometries/RoundedBoxGeometry.js">
 <link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/addons/postprocessing/EffectComposer.js">
@@ -129,6 +129,7 @@ i.g{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-r
 <link rel="modulepreload" href="./vendor/addons/postprocessing/MaskPass.js">
 <link rel="modulepreload" href="./vendor/addons/shaders/LuminosityHighPassShader.js">
 <link rel="modulepreload" href="./vendor/addons/shaders/OutputShader.js">
+<link rel="preload" as="script" href="../shared/truelight.js">
 <link rel="preload" as="font" type="font/woff2" href="./fonts/stardos-stencil-latin-700-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-semi-condensed-latin-500-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-semi-condensed-latin-700-normal.woff2" crossorigin>
