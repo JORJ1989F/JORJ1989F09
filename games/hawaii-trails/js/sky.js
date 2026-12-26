@@ -173,8 +173,9 @@ export class Sky {
   }
 }
 
+const HF = new Float32Array(1), HI = new Uint32Array(HF.buffer);
 function toHalf(v) {
-  const f = new Float32Array([v]), i = new Uint32Array(f.buffer)[0];
+  HF[0] = v; const i = HI[0];
   const s = (i >>> 16) & 0x8000; let e = ((i >>> 23) & 0xff) - 112; let m = i & 0x7fffff;
   if (e <= 0) return s;
   if (e >= 31) return s | 0x7c00;

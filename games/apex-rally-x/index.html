@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Apex Rally X</title>
 <meta name="author" content="Jack Orville Rose Jr">
@@ -10,6 +10,111 @@
 <link rel="stylesheet" href="fonts/barlow.css">
 <link rel="stylesheet" href="apex.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.webgpu.js","three/webgpu":"./vendor/three/build/three.webgpu.js","three/tsl":"./vendor/three/build/three.tsl.js","three/addons/":"./vendor/three/jsm/"}}</script>
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./vendor/three/build/three.webgpu.js">
+<link rel="modulepreload" href="./src/law.js">
+<link rel="modulepreload" href="./src/club.js">
+<link rel="modulepreload" href="./src/weapons.js">
+<link rel="modulepreload" href="./src/kitcams.js">
+<link rel="modulepreload" href="./src/kitscene.js">
+<link rel="modulepreload" href="./vendor/three/build/three.tsl.js">
+<link rel="modulepreload" href="./vendor/three/jsm/tsl/display/BloomNode.js">
+<link rel="modulepreload" href="./vendor/three/jsm/tsl/display/GTAONode.js">
+<link rel="modulepreload" href="./vendor/three/jsm/tsl/display/FXAANode.js">
+<link rel="modulepreload" href="./vendor/three/jsm/objects/SkyMesh.js">
+<link rel="modulepreload" href="./src/data.js">
+<link rel="modulepreload" href="./src/world.js">
+<link rel="modulepreload" href="./src/car.js">
+<link rel="modulepreload" href="./src/models.js">
+<link rel="modulepreload" href="./src/sky.js">
+<link rel="modulepreload" href="./src/realism.js">
+<link rel="modulepreload" href="./src/physics.js">
+<link rel="modulepreload" href="./src/fx.js">
+<link rel="modulepreload" href="./src/audio.js">
+<link rel="modulepreload" href="./src/offline.js">
+<link rel="modulepreload" href="./src/gpu.js">
+<link rel="modulepreload" href="./src/cameras.js">
+<link rel="modulepreload" href="./src/rivals.js">
+<link rel="modulepreload" href="./src/flat2d.js">
+<link rel="modulepreload" href="./src/sprites.js">
+<link rel="modulepreload" href="./src/util.js">
+<link rel="modulepreload" href="./src/packs.js">
+<link rel="modulepreload" href="./src/relief.js">
+<link rel="modulepreload" href="./src/kitcars.js">
+<link rel="modulepreload" href="./src/morecars.js">
+<link rel="modulepreload" href="./vendor/three/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./vendor/three/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./src/coachwork.js">
+<link rel="modulepreload" href="./src/traffic.js">
+<link rel="modulepreload" href="./src/people.js">
+<link rel="modulepreload" href="./src/scenery.js">
+<link rel="modulepreload" href="./src/mapdetail.js">
+<link rel="modulepreload" href="./vendor/three/build/three.core.js">
+<link rel="modulepreload" href="./vendor/three/jsm/utils/SkeletonUtils.js">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-latin-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-latin-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/DSEG7Classic-Bold.woff2" crossorigin>
+<link rel="prefetch" href="./offline.json">
+<link rel="prefetch" href="./data/k_fin/index.json">
+<link rel="prefetch" href="./data/k_swe/index.json">
+<link rel="prefetch" href="./data/k_mon/index.json">
+<link rel="prefetch" href="./data/k_wal/index.json">
+<link rel="prefetch" href="./data/k_ken/index.json">
+<link rel="prefetch" href="./data/k_gre/index.json">
+<link rel="prefetch" href="./data/k_jap/index.json">
+<link rel="prefetch" href="./data/k_chl/index.json">
+<link rel="prefetch" href="./data/k_isl/index.json">
+<link rel="prefetch" href="./data/wv/index.json">
+<link rel="prefetch" href="./data/oh/index.json">
+<link rel="prefetch" href="./data/ri/index.json">
+<link rel="prefetch" href="./data/vt/index.json">
+<link rel="prefetch" href="./data/sd/index.json">
+<link rel="prefetch" href="./data/wy/index.json">
+<link rel="prefetch" href="./data/hi/index.json">
+<link rel="prefetch" href="./data/de/index.json">
+<link rel="prefetch" href="./data/dc/index.json">
+<link rel="prefetch" href="./data/gl/index.json">
+<link rel="prefetch" href="./data/aq/index.json">
+<link rel="prefetch" href="./data/nh/index.json">
+<link rel="prefetch" href="./data/chs/index.json">
+<link rel="prefetch" href="./data/cln/index.json">
+<link rel="prefetch" href="./data/me/index.json">
+<link rel="prefetch" href="./data/ms/index.json">
+<link rel="prefetch" href="./data/mt/index.json">
+<link rel="prefetch" href="./data/ne/index.json">
+<link rel="prefetch" href="./data/pr/index.json">
+<link rel="prefetch" href="./data/k_mex/index.json">
+<link rel="prefetch" href="./data/k_por/index.json">
+<link rel="prefetch" href="./data/k_aus/index.json">
+<link rel="prefetch" href="./data/k_sco/index.json">
+<link rel="prefetch" href="./data/k_nor/index.json">
+<link rel="prefetch" href="./data/k_cro/index.json">
+<link rel="prefetch" href="./data/k_arg/index.json">
+<link rel="prefetch" href="./data/k_nzl/index.json">
+<link rel="prefetch" href="./data/k_mar/index.json">
+<link rel="prefetch" href="./data/k_can/index.json">
+<link rel="prefetch" href="./data/k_ita/index.json">
+<link rel="prefetch" href="./data/k_irl/index.json">
+<link rel="prefetch" href="./data/k_egy/index.json">
+<link rel="prefetch" href="./data/k_bra/index.json">
+<link rel="prefetch" href="./data/k_sui/index.json">
+<link rel="prefetch" href="./data/k_fra/index.json">
+<link rel="prefetch" href="./data/k_tha/index.json">
+<link rel="prefetch" href="./data/k_mtn/index.json">
+<link rel="prefetch" href="./data/k_usa/index.json">
+<link rel="prefetch" href="./data/k_ufl/index.json">
+<link rel="prefetch" href="./data/k_uaz/index.json">
+<link rel="prefetch" href="./data/k_uco/index.json">
+<link rel="prefetch" href="./data/k_uak/index.json">
+<link rel="prefetch" href="./data/k_uhi/index.json">
+<link rel="prefetch" href="./data/k_offr/index.json">
+<link rel="prefetch" href="./data/k_fan/index.json">
+<link rel="prefetch" href="./data/wvi/index.json">
+<link rel="prefetch" href="./data/chs/charleston.json">
+<style>#boot{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<!-- /speed -->
 </head>
 <body>
 <div id="view"></div>

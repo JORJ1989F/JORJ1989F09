@@ -5,7 +5,25 @@
 <meta name="author" content="Jack Orville Rose Jr">
 <meta name="producer" content="Produced by Jack Orville Rose Jr">
 
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./js/audio.js">
+<link rel="modulepreload" href="./js/post.js">
+<link rel="modulepreload" href="./js/expeditions.js">
+<link rel="modulepreload" href="./js/gl.js">
+<link rel="modulepreload" href="./js/data.js">
+<link rel="modulepreload" href="./js/terrain.js">
+<link rel="modulepreload" href="./js/sky.js">
+<link rel="modulepreload" href="./js/lines.js">
+<link rel="modulepreload" href="./js/flora.js">
+<link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/work-sans-latin-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/work-sans-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../shared/hubfonts/fraunces-latin-700-normal.woff2" crossorigin>
+<link rel="prefetch" href="./data/index.json">
+<link rel="prefetch" href="./data/overview.bin">
+<link rel="prefetch" href="./data/maplines.bin">
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="trails-data-ext" content=".bin">
 <title>Hawaiʻi Trails</title>

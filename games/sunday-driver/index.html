@@ -8,7 +8,7 @@
 <!-- data-preload: start -->
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <!-- data-preload: end -->
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <title>Sunday Driver</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -170,6 +170,9 @@ body.h-hudInfo #info,body.h-hudMission #mission,body.h-hudDash #dash,body.h-hudM
 
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 <style>
 /* a phone held sideways: the road stays clear; money and street on top, dash and map above the wheel */
 @media (max-height:480px) and (orientation:landscape){
@@ -366,7 +369,7 @@ function clenPieces(out){const roads=clenRoads();const raw=[];
    let k=j+1;if(k<S.length){while(k<S.length&&W[k])k++;if(k<S.length){raw.push({x0:S[j][0],z0:S[j][1],x1:S[k][0],z1:S[k][1],w:r.w,t:r.t,n:r.n,bridge:true});}}i=k;}}
  // snap T-junction endpoints onto nearby road interiors, then split at all crossings
  const near=5;
- for(const a of raw){for(const e of[0,1]){const ex=e?a.x1:a.x0,ez=e?a.z1:a.z0;let best=null,bd=near;for(const o of raw){if(o===a||o.bridge&&a.bridge)continue;const dx=o.x1-o.x0,dz=o.z1-o.z0,L2=dx*dx+dz*dz;if(L2<1)continue;let t=((ex-o.x0)*dx+(ez-o.z0)*dz)/L2;if(t<0.001||t>0.999)continue;const px=o.x0+dx*t,pz=o.z0+dz*t;const d=Math.hypot(px-ex,pz-ez);if(d<bd){bd=d;best={px,pz,o,t};}}
+ for(const a of raw){for(const e of[0,1]){const ex=e?a.x1:a.x0,ez=e?a.z1:a.z0;let best=null,bd=near;for(const o of raw){if((o.x0<o.x1?ex<o.x0-near||ex>o.x1+near:ex<o.x1-near||ex>o.x0+near)||(o.z0<o.z1?ez<o.z0-near||ez>o.z1+near:ez<o.z1-near||ez>o.z0+near)||o===a||o.bridge&&a.bridge)continue;const dx=o.x1-o.x0,dz=o.z1-o.z0,L2=dx*dx+dz*dz;if(L2<1)continue;let t=((ex-o.x0)*dx+(ez-o.z0)*dz)/L2;if(t<0.001||t>0.999)continue;const px=o.x0+dx*t,pz=o.z0+dz*t;const d=Math.hypot(px-ex,pz-ez);if(d<bd){bd=d;best={px,pz,o,t};}}
    if(best){if(e){a.x1=best.px;a.z1=best.pz;}else{a.x0=best.px;a.z0=best.pz;}(best.o.sp||(best.o.sp=[])).push(best.t);}}}
  for(let i=0;i<raw.length;i++){const a=raw[i];for(let j=i+1;j<raw.length;j++){const b=raw[j];if(Math.max(a.x0,a.x1)<Math.min(b.x0,b.x1)-1||Math.max(b.x0,b.x1)<Math.min(a.x0,a.x1)-1||Math.max(a.z0,a.z1)<Math.min(b.z0,b.z1)-1||Math.max(b.z0,b.z1)<Math.min(a.z0,a.z1)-1)continue;
    const h=segHit(a.x0,a.z0,a.x1,a.z1,b.x0,b.z0,b.x1,b.z1);if(!h)continue;const eps=0.002;if(h.t<-eps||h.t>1+eps||h.u<-eps||h.u>1+eps)continue;if(h.t>eps&&h.t<1-eps)(a.sp||(a.sp=[])).push(h.t);if(h.u>eps&&h.u<1-eps)(b.sp||(b.sp=[])).push(h.u);}}

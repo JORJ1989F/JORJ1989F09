@@ -1,40 +1,49 @@
 import {
 	BoxGeometry,
+	BufferAttribute,
 	Vector3
 } from 'three';
 
 const _tempNormal = new Vector3();
 
-function getUv( faceDirVector, normal, uvAxis, projectionAxis, radius, sideLength ) {
+// Which way each corner of the box points, and where it sits along the rounded edge, only depends on the number of segments.
+// It is worked out once per segment count and shared by every box after that.
+const _shared = new Map();
 
-	const totArcLength = 2 * Math.PI * radius / 4;
+function shared( segments, base ) {
 
-	// length of the planes between the arcs on each axis
-	const centerLength = Math.max( sideLength - 2 * radius, 0 );
-	const halfArc = Math.PI / 4;
+	let t = _shared.get( segments );
+	if ( t ) return t;
 
-	// Get the vector projected onto the Y plane
-	_tempNormal.copy( normal );
-	_tempNormal[ projectionAxis ] = 0;
-	_tempNormal.normalize();
+	const flat = base.toNonIndexed(), p = flat.attributes.position.array, n = p.length / 3, halfSegmentSize = 0.5 / segments, halfArc = Math.PI / 4;
+	t = { n, dir: new Float64Array( n * 3 ), sign: new Int8Array( n * 3 ), arc: new Float64Array( n * 2 ), near: new Uint8Array( n * 2 ), groups: base.groups.map( g => ( { ...g } ) ), parameters: base.parameters };
+	const normal = new Vector3(), face = new Vector3();
+	// per side: direction, then for u and v: axis along the edge, axis left out
+	const SIDES = [ [ 1, 0, 0, 'z', 'y', 'y', 'z' ], [ - 1, 0, 0, 'z', 'y', 'y', 'z' ], [ 0, 1, 0, 'x', 'z', 'z', 'x' ], [ 0, - 1, 0, 'x', 'z', 'z', 'x' ], [ 0, 0, 1, 'x', 'y', 'y', 'x' ], [ 0, 0, - 1, 'x', 'y', 'y', 'x' ] ];
 
-	// total amount of UV space alloted to a single arc
-	const arcUvRatio = 0.5 * totArcLength / ( totArcLength + centerLength );
+	for ( let i = 0; i < n; i ++ ) {
 
-	// the distance along one arc the point is at
-	const arcAngleRatio = 1.0 - ( _tempNormal.angleTo( faceDirVector ) / halfArc );
+		for ( let a = 0; a < 3; a ++ ) t.sign[ i * 3 + a ] = Math.sign( p[ i * 3 + a ] );
+		normal.set( p[ i * 3 ], p[ i * 3 + 1 ], p[ i * 3 + 2 ] );
+		normal.x -= Math.sign( normal.x ) * halfSegmentSize;
+		normal.y -= Math.sign( normal.y ) * halfSegmentSize;
+		normal.z -= Math.sign( normal.z ) * halfSegmentSize;
+		normal.normalize();
+		t.dir[ i * 3 ] = normal.x; t.dir[ i * 3 + 1 ] = normal.y; t.dir[ i * 3 + 2 ] = normal.z;
 
-	if ( Math.sign( _tempNormal[ uvAxis ] ) === 1 ) {
+		const S = SIDES[ Math.floor( i * 6 / n ) ]; face.set( S[ 0 ], S[ 1 ], S[ 2 ] );
+		for ( let k = 0; k < 2; k ++ ) {
 
-		return arcAngleRatio * arcUvRatio;
+			_tempNormal.copy( normal ); _tempNormal[ S[ 4 + k * 2 ] ] = 0; _tempNormal.normalize();
+			t.arc[ i * 2 + k ] = 1.0 - ( _tempNormal.angleTo( face ) / halfArc );
+			t.near[ i * 2 + k ] = Math.sign( _tempNormal[ S[ 3 + k * 2 ] ] ) === 1 ? 1 : 0;
 
-	} else {
-
-		// total amount of UV space alloted to the plane between the arcs
-		const lenUv = centerLength / ( totArcLength + centerLength );
-		return lenUv + arcUvRatio + arcUvRatio * ( 1.0 - arcAngleRatio );
+		}
 
 	}
+
+	_shared.set( segments, t );
+	return t;
 
 }
 
@@ -48,105 +57,46 @@ class RoundedBoxGeometry extends BoxGeometry {
 		// ensure radius isn't bigger than shortest side
 		radius = Math.min( width / 2, height / 2, depth / 2, radius );
 
-		super( 1, 1, 1, segments, segments, segments );
+		super( 1, 1, 1 );
 
 		// if we just have one segment we're the same as a regular box
 		if ( segments === 1 ) return;
 
-		const geometry2 = this.toNonIndexed();
-
+		const t = shared( segments, _shared.has( segments ) ? null : new BoxGeometry( 1, 1, 1, segments, segments, segments ) ), n = t.n;
 		this.index = null;
-		this.attributes.position = geometry2.attributes.position;
-		this.attributes.normal = geometry2.attributes.normal;
-		this.attributes.uv = geometry2.attributes.uv;
+		this.groups = t.groups.map( g => ( { ...g } ) );
+		this.parameters = { ...t.parameters };
 
-		//
+		const positions = new Float32Array( n * 3 ), normals = new Float32Array( n * 3 ), uvs = new Float32Array( n * 2 );
+		const half = [ width / 2 - radius, height / 2 - radius, depth / 2 - radius ], arcLen = 2 * Math.PI * radius / 4;
+		const size = [ width, height, depth ], mid = size.map( s => Math.max( s - 2 * radius, 0 ) ), R = mid.map( m => 0.5 * arcLen / ( arcLen + m ) ), L = mid.map( m => m / ( arcLen + m ) );
+		// per side: which measurement u and v run along, and whether they are flipped
+		const UV = [ [ 2, 1, 0, 1 ], [ 2, 1, 1, 1 ], [ 0, 2, 1, 0 ], [ 0, 2, 1, 1 ], [ 0, 1, 1, 1 ], [ 0, 1, 0, 1 ] ];
 
-		const position = new Vector3();
-		const normal = new Vector3();
+		for ( let i = 0; i < n; i ++ ) {
 
-		const box = new Vector3( width, height, depth ).divideScalar( 2 ).subScalar( radius );
+			const o = i * 3;
+			for ( let a = 0; a < 3; a ++ ) {
 
-		const positions = this.attributes.position.array;
-		const normals = this.attributes.normal.array;
-		const uvs = this.attributes.uv.array;
+				const d = t.dir[ o + a ];
+				positions[ o + a ] = half[ a ] * t.sign[ o + a ] + d * radius;
+				normals[ o + a ] = d;
 
-		const faceTris = positions.length / 6;
-		const faceDirVector = new Vector3();
-		const halfSegmentSize = 0.5 / segments;
+			}
 
-		for ( let i = 0, j = 0; i < positions.length; i += 3, j += 2 ) {
+			const U = UV[ Math.floor( i * 6 / n ) ];
+			for ( let k = 0; k < 2; k ++ ) {
 
-			position.fromArray( positions, i );
-			normal.copy( position );
-			normal.x -= Math.sign( normal.x ) * halfSegmentSize;
-			normal.y -= Math.sign( normal.y ) * halfSegmentSize;
-			normal.z -= Math.sign( normal.z ) * halfSegmentSize;
-			normal.normalize();
-
-			positions[ i + 0 ] = box.x * Math.sign( position.x ) + normal.x * radius;
-			positions[ i + 1 ] = box.y * Math.sign( position.y ) + normal.y * radius;
-			positions[ i + 2 ] = box.z * Math.sign( position.z ) + normal.z * radius;
-
-			normals[ i + 0 ] = normal.x;
-			normals[ i + 1 ] = normal.y;
-			normals[ i + 2 ] = normal.z;
-
-			const side = Math.floor( i / faceTris );
-
-			switch ( side ) {
-
-				case 0: // right
-
-					// generate UVs along Z then Y
-					faceDirVector.set( 1, 0, 0 );
-					uvs[ j + 0 ] = getUv( faceDirVector, normal, 'z', 'y', radius, depth );
-					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'z', radius, height );
-					break;
-
-				case 1: // left
-
-					// generate UVs along Z then Y
-					faceDirVector.set( - 1, 0, 0 );
-					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'z', 'y', radius, depth );
-					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'z', radius, height );
-					break;
-
-				case 2: // top
-
-					// generate UVs along X then Z
-					faceDirVector.set( 0, 1, 0 );
-					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'z', radius, width );
-					uvs[ j + 1 ] = getUv( faceDirVector, normal, 'z', 'x', radius, depth );
-					break;
-
-				case 3: // bottom
-
-					// generate UVs along X then Z
-					faceDirVector.set( 0, - 1, 0 );
-					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'z', radius, width );
-					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'z', 'x', radius, depth );
-					break;
-
-				case 4: // front
-
-					// generate UVs along X then Y
-					faceDirVector.set( 0, 0, 1 );
-					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'y', radius, width );
-					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'x', radius, height );
-					break;
-
-				case 5: // back
-
-					// generate UVs along X then Y
-					faceDirVector.set( 0, 0, - 1 );
-					uvs[ j + 0 ] = getUv( faceDirVector, normal, 'x', 'y', radius, width );
-					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'x', radius, height );
-					break;
+				const m = U[ k ], a = t.arc[ i * 2 + k ], v = t.near[ i * 2 + k ] ? a * R[ m ] : L[ m ] + R[ m ] + R[ m ] * ( 1.0 - a );
+				uvs[ i * 2 + k ] = U[ 2 + k ] ? 1.0 - v : v;
 
 			}
 
 		}
+
+		this.setAttribute( 'position', new BufferAttribute( positions, 3 ) );
+		this.setAttribute( 'normal', new BufferAttribute( normals, 3 ) );
+		this.setAttribute( 'uv', new BufferAttribute( uvs, 2 ) );
 
 	}
 

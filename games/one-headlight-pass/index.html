@@ -1,7 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="font" type="font/woff2" href="./assets/racing-BryReCGz.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/barlow-600-BkLiAYu4.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/barlow-500-G0uxJNrM.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/barlow-700-BpqDG8I9.woff2" crossorigin>
+<link rel="preload" as="image" href="./tex/noise.png" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/beam.png" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/grass_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/needles_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/rock_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/snow_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/grass_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/rock_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/snow_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/asphalt_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/asphalt_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/cobble_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/cobble_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/gravel_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/gravel_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/stone_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/stone_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/bark_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/bark_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/block_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/block_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/hedge_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/hedge_n.webp" crossorigin fetchpriority="low">
+<link rel="prefetch" href="./models/props.glb">
+<link rel="preload" as="image" href="./tex2k/pine.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/leafA.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/leafB.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/bush.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/flower.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/tuft.webp" crossorigin fetchpriority="low">
+<link rel="prefetch" href="./models/crowd.glb">
+<link rel="preload" as="image" href="./tex2k/plaster_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/plaster_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/slate_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/slate_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/plank_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/plank_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/rooms.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex2k/ivy.webp" crossorigin fetchpriority="low">
+<link rel="prefetch" href="./models/car_harrier.glb">
+<link rel="prefetch" href="./models/car_thistle.glb">
+<link rel="prefetch" href="./models/car_postling.glb">
+<link rel="prefetch" href="./models/hare.glb">
+<link rel="prefetch" href="./models/mouse.glb">
+<link rel="prefetch" href="./models/badger.glb">
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 <title>One Headlight Pass</title>
 <meta name="claude:search" content="One Headlight Pass is a first-person night racing game. A plush badger courier drives a foggy mountain pass with one working headlight, reading the road from glowing roadside posts. Fifteen roads in five cups, plush animal rivals, garage upgrades, time trial with ghosts, an endless night shift mode and split screen. Dark, realistic, cinematic look with fog, wet roads and tunnels.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">

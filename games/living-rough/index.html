@@ -5,7 +5,7 @@
 <meta name="author" content="Jack Orville Rose Jr">
 <meta name="producer" content="Produced by Jack Orville Rose Jr">
 
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living Rough</title>
@@ -35,6 +35,56 @@
 <div id="fatal"><p>Living Rough needs WebGL, and this browser could not start it. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration switched on.</p></div>
 <script src="../shared/truelight.js" data-look='{"detail":0.6,"scale":0.35,"bump":0.5,"gloss":0.6,"ao":0.9,"radius":0.7,"reach":60,"bounce":0.4,"bloom":0.08,"clarity":0.22,"film":0.15,"calm":0.08,"sharp":0.2,"vig":0,"grain":0,"warm":0}'></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./js/gfx.js">
+<link rel="modulepreload" href="./js/citygen.js">
+<link rel="modulepreload" href="./js/sim.js">
+<link rel="modulepreload" href="./js/world3d.js">
+<link rel="modulepreload" href="./js/player.js">
+<link rel="modulepreload" href="./js/audio.js">
+<link rel="modulepreload" href="./js/ui.js">
+<link rel="modulepreload" href="./js/data.js">
+<link rel="modulepreload" href="./js/backstories.js">
+<link rel="modulepreload" href="./js/interiors.js">
+<link rel="modulepreload" href="./js/interior3d.js">
+<link rel="modulepreload" href="./js/buses.js">
+<link rel="modulepreload" href="./js/stage.js">
+<link rel="modulepreload" href="./js/life.js">
+<link rel="modulepreload" href="./js/staging.js">
+<link rel="modulepreload" href="./js/dog3d.js">
+<link rel="modulepreload" href="./js/auto.js">
+<link rel="modulepreload" href="./js/padctl.js">
+<link rel="modulepreload" href="./js/touch.js">
+<link rel="modulepreload" href="./js/photo.js">
+<link rel="modulepreload" href="./js/library.js">
+<link rel="modulepreload" href="./js/figures.js">
+<link rel="modulepreload" href="./js/poses.js">
+<link rel="modulepreload" href="./js/core.js">
+<link rel="modulepreload" href="./js/maps.js">
+<link rel="modulepreload" href="./js/props.js">
+<link rel="modulepreload" href="./js/fx3d.js">
+<link rel="modulepreload" href="./js/shapes.js">
+<link rel="modulepreload" href="./js/facade.js">
+<link rel="modulepreload" href="./js/surfaces.js">
+<link rel="modulepreload" href="./js/terrain.js">
+<link rel="modulepreload" href="./js/citydetail.js">
+<link rel="modulepreload" href="./js/cull.js">
+<link rel="modulepreload" href="./js/interiors2.js">
+<link rel="modulepreload" href="./js/places.js">
+<link rel="modulepreload" href="./js/items2.js">
+<link rel="modulepreload" href="./js/extra.js">
+<link rel="modulepreload" href="./js/mapview.js">
+<link rel="modulepreload" href="./js/minigames.js">
+<link rel="modulepreload" href="./js/icons.js">
+<link rel="modulepreload" href="./js/phone.js">
+<link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-latin-500-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="low">
+<style>#boot{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 <script type="module" src="js/main.js"></script>
 
 </body>

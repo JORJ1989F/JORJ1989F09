@@ -1,6 +1,88 @@
 <!DOCTYPE html>
 <!-- Mothglass. Produced by Jack Orville Rose Jr -->
-<html lang="en"><head><meta charset="utf-8"><title>Mothglass</title>
+<html lang="en"><head><meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="font" type="font/woff2" href="./assets/cinzel-latin-700-normal-Dkw14w9r.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/alegreya-sans-latin-500-normal-DS713u5J.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/alegreya-sans-latin-700-normal-DEbcy2sF.woff2" crossorigin>
+<link rel="preload" as="image" href="./tex/wings_half.webp" fetchpriority="low">
+<link rel="prefetch" href="./models/kit.glb">
+<link rel="preload" as="image" href="./tex/wings.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/wings_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/rose.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/rose_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/panes.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/panes_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_saltwing.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_saltwing_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_choir.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_choir_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_emperor.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_emperor_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_kite.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/b_kite_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./ui/logo.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_moth.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_light.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_wave.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_star.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_fox.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_bell.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_boat.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./ui/pane_sun.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_brass_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_brass_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_brass_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_iron_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_iron_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_iron_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_steel_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_steel_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_steel_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_lead_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_lead_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_lead_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oak_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oak_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oak_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oakdark_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oakdark_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oakdark_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_granite_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_granite_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_granite_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_limestone_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_limestone_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_limestone_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_snow_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_snow_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_snow_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_ice_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_ice_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_ice_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_hullplate_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_hullplate_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_hullplate_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_rope_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_rope_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_rope_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_plush_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_plush_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_plush_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_knit_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_knit_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_knit_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oilskin_c.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oilskin_n.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./tex/t_oilskin_r.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./plates/title_a_2k.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./plates/title_a_g.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./plates/title_env.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="./plates/quay_a_t.jpg" fetchpriority="low">
+<link rel="preload" as="image" href="./plates/lantern_c_t.jpg" fetchpriority="low">
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
+<title>Mothglass</title>
 <meta name="claude:search" content="Mothglass is a realistic 3D arcade shooter. A plush fox keeper rolls a lamp cart along a rail and shoots stained-glass moths that split in two and dive to the beat of organ and bell music. Five frozen places with bosses, an endless mode, boss rush, score attack and two players on one screen. Works with keys, mouse, controller or touch.">
 <meta name="author" content="Produced by Jack Orville Rose Jr"><meta name="description" content="Bring the light back. Five frozen places, ten stained-glass moths, one plush fox with a lamp.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0A0F1E"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="./ui/icon.png"><link rel="apple-touch-icon" href="./ui/icon.png">  <script type="module" crossorigin src="./assets/index-CW0wFOrP.js"></script>

@@ -473,14 +473,14 @@ function buildIndex(){
 /* ---------------- label data (road names) ---------------- */
 let ROADLABELS=[];
 function buildRoadLabels(){
-  const seen=[];
+  const seen=[],byName=new Map();
   W.roads.forEach(r=>{
     const nm=r.n||(r.ref&&!r.tr?r.ref:''); if(!nm||r.len<90) return;
     const step=Math.max(300,Math.min(r.len/2,600)); let next=r.len/2;
     const pts=[]; for(let t=next;t<r.len;t+=step) pts.push(t); if(!pts.length) pts.push(r.len/2);
     pts.forEach(t=>{ let i=0; while(i<r.cum.length-2&&r.cum[i+1]<t)i++; const x=r.dp[2*i],z=r.dp[2*i+1];
-      for(const s of seen){ if(s.n===nm&&Math.abs(s.x-x)<260&&Math.abs(s.z-z)<260) return; }
-      seen.push({x,z,n:nm,trail:!!r.tr}); });
+      const mine=byName.get(nm)||[]; for(const s of mine){ if(Math.abs(s.x-x)<260&&Math.abs(s.z-z)<260) return; }
+      const q={x,z,n:nm,trail:!!r.tr}; seen.push(q); mine.push(q); byName.set(nm,mine); });
   });
   ROADLABELS=seen;
 }

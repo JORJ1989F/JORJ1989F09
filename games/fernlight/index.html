@@ -1,7 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./js/util.js">
+<link rel="modulepreload" href="./js/gfx.js">
+<link rel="modulepreload" href="./js/world.js">
+<link rel="modulepreload" href="./js/levels.js">
+<link rel="modulepreload" href="./js/photo.js">
+<link rel="modulepreload" href="./js/guide.js">
+<link rel="modulepreload" href="./js/input.js">
+<link rel="modulepreload" href="./js/audio.js">
+<link rel="modulepreload" href="./js/fx.js">
+<link rel="modulepreload" href="./js/store.js">
+<link rel="modulepreload" href="./js/ui.js">
+<link rel="modulepreload" href="./js/menus.js">
+<link rel="modulepreload" href="./lib/three.js">
+<link rel="modulepreload" href="./js/land.js">
+<link rel="modulepreload" href="./js/flora.js">
+<link rel="modulepreload" href="./js/brain.js">
+<link rel="modulepreload" href="./js/dino.js">
+<link rel="modulepreload" href="./js/species.js">
+<link rel="modulepreload" href="./js/gait.js">
+<link rel="modulepreload" href="./js/props.js">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/gloock.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/familjen.woff2" crossorigin>
+<link rel="preload" as="image" href="./assets/ui/title.jpg" fetchpriority="low">
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 <title>Fernlight</title>
 <meta name="claude:search" content="Fernlight is a realistic 3D dinosaur photography game. You ride a quiet electric crawler through six real fossil formations, frame living dinosaurs with a working camera, and earn stars from a picture desk. It has photographic forests, dunes, snow and an Arctic night, twenty species, a field guide and assignments. Also described as a dinosaur photo safari or wildlife camera game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
