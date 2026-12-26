@@ -24,14 +24,15 @@ const Nz = (() => {
 })();
 
 const NOISE = `
+uniform int spZ; /* spZ is always 0: it only keeps the shader compiler from writing the loops out in full */
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n*17.3+3.1));}
 float vn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=mod(i,w),b=mod(i+1.,w);return mix(mix(h1(a),h1(vec2(b.x,a.y)),f.x),mix(h1(vec2(a.x,b.y)),h1(b),f.x),f.y);}
-float fbm(vec2 u,float w){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(u*w,w);w*=2.;a*=.5;}return s;}
-vec3 vor(vec2 u,vec2 w){vec2 p=u*w,i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,w),o=h2(c+7.7);float d=length(g+o*.86+.07-f);if(d<a){b=a;a=d;id=h1(c+3.3);}else if(d<b)b=d;}return vec3(a,b,id);}
+float fbm(vec2 u,float w){float s=0.,a=.5;for(int i=0;i<6+spZ;i++){s+=a*vn(u*w,w);w*=2.;a*=.5;}return s;}
+vec3 vor(vec2 u,vec2 w){vec2 p=u*w,i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1+spZ;y++)for(int x=-1;x<=1+spZ;x++){vec2 g=vec2(x,y),c=mod(i+g,w),o=h2(c+7.7);float d=length(g+o*.86+.07-f);if(d<a){b=a;a=d;id=h1(c+3.3);}else if(d<b)b=d;}return vec3(a,b,id);}
 
 /* nearest cell, with the position inside it: used for broken faces and for laid straw */
-void vol(vec2 u,vec2 w,out vec4 o,out vec2 l){vec2 p=u*w,i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,w),h=h2(c+7.7);vec2 q=g+h*.86+.07-f;float d=length(q);if(d<a){b=a;a=d;l=-q;o.zw=vec2(h1(c+3.3),h1(c+9.1));}else if(d<b)b=d;}o.xy=vec2(a,b);}
+void vol(vec2 u,vec2 w,out vec4 o,out vec2 l){vec2 p=u*w,i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1+spZ;y++)for(int x=-1;x<=1+spZ;x++){vec2 g=vec2(x,y),c=mod(i+g,w),h=h2(c+7.7);vec2 q=g+h*.86+.07-f;float d=length(q);if(d<a){b=a;a=d;l=-q;o.zw=vec2(h1(c+3.3),h1(c+9.1));}else if(d<b)b=d;}o.xy=vec2(a,b);}
 float PB(vec3 v){ return pow(smoothstep(.0,.46,v.y-v.x)*smoothstep(.70,.05,v.x),.42); }
 float facet(vec2 u,vec2 w){vec4 o;vec2 l;vol(u,w,o,l);float t=o.z*6.2831;return o.w*.55+dot(l,vec2(cos(t),sin(t)))*.75+.22;}
 vec2 straw(vec2 u,vec2 w,float len){vec4 o;vec2 l;vol(u,w,o,l);float t=o.z*6.2831;vec2 q=mat2(cos(t),sin(t),-sin(t),cos(t))*l;float f=vn(vec2(q.x*len,q.y*2.6)+o.w*50.,4e3);return vec2(f*smoothstep(.0,.16,o.y-o.x),o.w);}
@@ -54,15 +55,19 @@ const Tx = {};
 const FINE = new Set(['rock','soil','turf','sand','granite']);
 function bakeAll(renderer, full) {
   const cam = new THREE.OrthographicCamera(-1,1,1,-1,0,1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2)), old = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  const jobs = [], all = new THREE.Scene();              // every painter is made first, so the graphics driver can build them side by side
   for (const k in KINDS) {
-    const [h, c, bump] = KINDS[k], out = {}, size = FINE.has(k) ? full : Math.min(full,1024);
+    const [h, c, bump] = KINDS[k], size = FINE.has(k) ? full : Math.min(full,1024);
     for (const pass of ['map','nrm']) {
       const rt = new THREE.WebGLRenderTarget(size, size, { generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter, wrapS:THREE.RepeatWrapping, wrapT:THREE.RepeatWrapping, anisotropy:8, depthBuffer:false });
-      quad.material = new THREE.ShaderMaterial({ vertexShader:'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader:`precision highp float;varying vec2 u0;${NOISE}
-        float H(vec2 u){${h}} void main(){vec2 u=u0;float h=clamp(H(u),0.,1.);${pass === 'map' ? `vec3 c=vec3(1.);${c} gl_FragColor=vec4(clamp(c*.8,0.,1.),h);` : `float e=1./${size.toFixed(1)}; vec2 d=vec2(H(u+vec2(e,0.))-H(u-vec2(e,0.)),H(u+vec2(0.,e))-H(u-vec2(0.,e)))*${(bump * size / 1024 * 14).toFixed(3)}; gl_FragColor=vec4(normalize(vec3(-d,1.))*.5+.5,h);`} }` });
-      rt.scissorTest = true; const n = size > 1024 ? 4 : 1, q = size/n; for (let i=0;i<n*n;i++) { rt.scissor.set(i%n*q,(i/n|0)*q,q,q); renderer.setRenderTarget(rt); renderer.render(quad, cam); } rt.scissorTest = false; quad.material.dispose(); out[pass] = rt.texture;
+      const mat = new THREE.ShaderMaterial({ vertexShader:'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader:`precision highp float;varying vec2 u0;${NOISE}
+        float H(vec2 u){${h}} void main(){vec2 u=u0;${pass === 'map' ? `float h=clamp(H(u),0.,1.);vec3 c=vec3(1.);${c} gl_FragColor=vec4(clamp(c*.8,0.,1.),h);` : `float e=1./${size.toFixed(1)},h=0.; vec2 d=vec2(0.); for(int k=0;k<5+spZ;k++){float q=H(k==1?u+vec2(e,0.):k==2?u-vec2(e,0.):k==3?u+vec2(0.,e):k==4?u-vec2(0.,e):u);if(k==0)h=clamp(q,0.,1.);else if(k==1)d.x=q;else if(k==2)d.x-=q;else if(k==3)d.y=q;else d.y-=q;} d*=${(bump * size / 1024 * 14).toFixed(3)}; gl_FragColor=vec4(normalize(vec3(-d,1.))*.5+.5,h);`} }` });
+      jobs.push([k, pass, size, rt, mat]); const m = new THREE.Mesh(quad.geometry, mat); m.frustumCulled = false; all.add(m);
     }
-    Tx[k] = out;
+  }
+  renderer.setRenderTarget(jobs[0][3]); renderer.compile(all, cam);
+  for (const [k, pass, size, rt, mat] of jobs) {
+      quad.material = mat; rt.scissorTest = true; const n = size > 1024 ? 4 : 1, q = size/n; for (let i=0;i<n*n;i++) { rt.scissor.set(i%n*q,(i/n|0)*q,q,q); renderer.setRenderTarget(rt); renderer.render(quad, cam); } rt.scissorTest = false; mat.dispose(); (Tx[k] = Tx[k]?.map && pass === 'map' ? {} : Tx[k] || {})[pass] = rt.texture;
   }
   renderer.setRenderTarget(old); renderer.toneMapping = tm;
 }
