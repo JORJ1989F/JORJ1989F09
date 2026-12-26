@@ -360,7 +360,7 @@ export class UI{
       {label:'New Game',run:()=>this.newGame()},...(latest?[{label:'Load',run:()=>this.saves(false)}]:[]),{label:'Settings',run:()=>this.settings()},
       {label:'How to Play',run:()=>this.help()},{label:'Support & Resources',run:()=>this.resources()},{label:'Credits',run:()=>this.credits()},...(g.lib?[{label:'Back to the library',run:()=>g.lib.exit()}]:[])]));
     n.push(mk('p','note','This game depicts homelessness, cold, hunger, illness and loss, plainly and with respect. Nobody in it is a joke.'));
-    this.show('menu','Living\nRough','',n);if(!$('credit')){const c=mk('div');c.id='credit';document.body.appendChild(c);}$('credit').textContent='Produced by Jack Orville Rose Jr  ·  '+VERSION;
+    this.show('menu','Living\nRough','',n);if(!$('credit')){const c=mk('div');c.id='credit';document.body.appendChild(c);}$('credit').textContent='Produced by Jack Orville Rose Jr';
   }
   newGame(){
     const g=this.g,N=this.ng=this.ng||{map:'city',bs:'eviction',diff:'realistic',name:'Sam',seed:String(10000+Math.floor(Math.random()*89999)),perma:false},w=mk('div','ng'),A=mk('div'),B=mk('div');w.appendChild(A);w.appendChild(B);
@@ -416,7 +416,7 @@ export class UI{
       mk('p','dim','This page is deliberately general. Services differ by country and city, and this game does not want to give you a wrong phone number.'),
       this.opts([{label:'Back',run:()=>this.back()}])]);
   }
-  credits(){this.show('help','Credits','',[mk('p','','Living Rough. Produced by Jack Orville Rose Jr. Design, code and writing made with Claude. Built on Three.js. Every model, texture and sound effect is made in code as the game loads. Type: Barlow and Kalam, under the SIL Open Font License.'),mk('p','dim','With respect to everyone for whom this is not a game.'),this.opts([{label:'Back',run:()=>this.back()}])]);}
+  credits(){this.show('help','Credits','',[mk('p','','Living Rough. Produced by Jack Orville Rose Jr. Uses Three.js (MIT). Type: Barlow and Kalam, under the SIL Open Font License.'),mk('p','dim','With respect to everyone for whom this is not a game.'),this.opts([{label:'Back',run:()=>this.back()}])]);}
   ending(id){
     const g=this.g,s=g.sim.s,E=ENDINGS[id],n=[mk('p','big',E.text)],ep=mk('div','epi');
     for(const k in NPCS)if(s.known['npc_'+k])ep.appendChild(mk('p','',(s.rel[k]||0)>=30?NPCS[k].epiGood:NPCS[k].epiOk));
