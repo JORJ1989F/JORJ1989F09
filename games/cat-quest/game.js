@@ -2572,7 +2572,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* ---------- turn 7: secret unlock, world menu, hover thumbnails ---------- */
-let UNL=false;try{localStorage.removeItem('catcousins_unlock');UNL=sessionStorage.getItem('cq_unl')==='1';}catch(_){}
+let UNL=false;try{localStorage.removeItem('catcousins_unlock');UNL=!!window.GK_ALL||sessionStorage.getItem('cq_unl')==='1';}catch(_){}
 function applyLock(){try{if(UNL)sessionStorage.setItem('cq_unl','1');else sessionStorage.removeItem('cq_unl');}catch(_){}document.body.classList.toggle('locked',!UNL);if(!UNL&&ptab==='ed')ptab='kb';if(!UNL){if(grp===3)setGroup(0);try{if(RC.cat===3)RC.cat=0;}catch(_){}}if(typeof lgroups!=='undefined'&&lgroups.children[3])lgroups.children[3].classList.add('gated');}
 function menuGo(){UNL?playFree():startStory();}
 const THC={};

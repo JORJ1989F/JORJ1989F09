@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><script src="../../shared/pop.js"></script><script src="../../shared/hubpad.js" data-app="sunday-driver"></script><meta charset="utf-8">
+<html lang="en"><head><script src="../../shared/gamekit.js" data-game="sunday-driver" data-move="wasd" data-btn="Brake:Space,Act:KeyE,Duty:KeyF,Siren:KeyQ,View:KeyC,Reset:KeyR"></script>
+<script src="../../shared/pop.js"></script><script src="../../shared/hubpad.js" data-app="sunday-driver"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Haunted House X</title>
 <style>
@@ -76,7 +77,7 @@ let SAVE={done:[],best:{},cur:0};try{Object.assign(SAVE,JSON.parse(localStorage.
 const saveS=()=>{try{localStorage.setItem('hx-settings',JSON.stringify(SET))}catch(e){}},saveP=()=>{try{localStorage.setItem('hx-progress',JSON.stringify(SAVE))}catch(e){}};
 const K=()=>[.45,1,1.5][SET.inten];
 const nDone=()=>{let n=0;for(let i=0;i<15;i++)if(SAVE.done[i])n++;return n};
-const unlocked=i=>SET.unlock||i===0||!!SAVE.done[i-1];
+const unlocked=i=>window.GK_ALL||parent.GK_ALL||SET.unlock||i===0||!!SAVE.done[i-1];
 
 // ---------- renderer / rig ----------
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});

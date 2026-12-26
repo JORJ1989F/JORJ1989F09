@@ -36,6 +36,7 @@ This repo holds 23 games and apps.
 
 ## Good to know
 
+- Every game here loads `games/shared/gamekit.js` first. It adds the pause menu (the small button on the edge of the screen, F1, or hold Start), the sound and graphics settings, the iPhone and iPad controls, and the PIN pad that opens every level. What the PIN opens is in each game's own code (`window.GK_ALL`) and in `games/shared/unlocks.js`.
 - `games/shared/` is code that games here share. The other repos have their own copy of `games/shared/`, so a change there has to be made in each one.
 - The `game-data` branch holds the big maps, music, books and models. Games fetch them as they need them. Do not delete it.
 - Some games load files from a neighbour in this repo, so move them together: see the front door's README.
