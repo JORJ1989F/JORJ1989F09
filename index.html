@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 (function () {
-  var door = '../JORJ1989F/dos/index.html', go = function () { location.replace(door + location.search + location.hash); };
-  if (/\.github\.io$/i.test(location.hostname)) return go();
-  if (location.protocol !== 'file:') fetch(door, { method: 'HEAD' }).then(function (r) { if (r.ok) go(); }, function () { });
+  // JORJ1989F is the front door. If it is away, JORJ1989F10 has the same prompt.
+  var doors = ['../JORJ1989F/dos/index.html', '../JORJ1989F10/dos/index.html'], rest = location.search + location.hash;
+  if (location.protocol === 'file:') return;
+  (function next() { var d = doors.shift(); if (d) fetch(d, { method: 'HEAD', cache: 'no-cache' }).then(function (r) { if (r.ok) location.replace(d + rest); else next(); }, next); })();
 })();
 </script>
 <style>html{background:#0b0d0e;color:#c4c3ba;font:18px/1.6 monospace}body{margin:2rem;max-width:60rem}a{color:#ffe066}</style></head>
