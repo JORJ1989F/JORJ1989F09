@@ -15,6 +15,6 @@ export class Input {
     this.o = { go, side, mast, aim, lx, ly, z, ev }; return this.o;
   }
   sync() { const p = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected && g.buttons.length > 9) : null; if (p) this.pb = p.buttons.map(b => b.value > .5); } // a button still held from a menu does nothing in the field
-  rumble(a, ms) { const p = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g?.vibrationActuator) : null; if (p && this.mode === 'pad') p.vibrationActuator.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: a * .7 }).catch(() => { }); }
+  rumble(a, ms) {window.Rumble&&Rumble.phone(a,ms); const p = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g?.vibrationActuator) : null; if (p && this.mode === 'pad') p.vibrationActuator.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: a * .7 }).catch(() => { }); }
   release() { this.on = false; this.k = {}; this.rmb = false; this.tg = false; this.had = 0; if (document.pointerLockElement) document.exitPointerLock(); document.querySelectorAll('[data-hold=aim]').forEach(b => b.classList.remove('on')); }
 }

@@ -156,7 +156,7 @@ class Post {
         float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat*mix(1.04,.93,l)); c=mix(c,c*c*(3.-2.*c),.3); c*=mix(vec3(.985,1.,1.025),vec3(1.015,1.,.975),smoothstep(.15,.7,l)); c*=1.-vig*smoothstep(.2,1.,r2*2.); c+=(fract(sin(dot(gl_FragCoord.xy+t*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.016*(1.-l*.6); gl_FragColor=vec4(c,1.); }` }); this.c.addPass(this.film);
   }
   size(w, h, mode) {                                    // mode: lines of resolution, or 0 for the screen's own
-    const own=h*Math.min(devicePixelRatio||1,2), lines=mode===0 ? Math.min(own,2160) : mode, k=clamp(lines/h,.4,8); this.lines=Math.round(h*k); this.r.setPixelRatio(k); this.r.setSize(w,h,false); const W=Math.floor(w*k), H=Math.floor(h*k); this.rt.samples=lines>1500?2:4; this.rt.setSize(W,H); this.c.setPixelRatio(k); this.c.setSize(w,h); this.film.uniforms.px.value.set(1/W,1/H); this.lens.uniforms.asp.value=w/h; this.lens.uniforms.nf.value.set(this.cam.near,this.cam.far);
+    const own=h*Math.min(devicePixelRatio||1,2), lines=mode===0 ? Math.min(own,2160) : mode, k=clamp(lines/h,.4,8); this.lines=Math.round(h*k); this.r.setPixelRatio(k); this.r.setSize(w,h,false); const W=Math.floor(w*k), H=Math.floor(h*k); this.rt.samples=lines>1500?2:0; this.rt.setSize(W,H); this.c.setPixelRatio(k); this.c.setSize(w,h); this.film.uniforms.px.value.set(1/W,1/H); this.lens.uniforms.asp.value=w/h; this.lens.uniforms.nf.value.set(this.cam.near,this.cam.far);
   }
   sky(L, sunC, y0) { const u=this.air.u; u.sunD.value.set(...L.dir).normalize(); u.sunC.value.copy(sunC); u.fogC.value.set(L.fog).multiplyScalar(L.fogK ?? 1); u.topC.value.set(L.top); u.fd.value=L.fd*(L.fm ?? 1); u.hk.value=L.hk ?? .035; u.k.value=(L.shaft ?? .6)*(L.vol ?? .075); this.film.uniforms.sat.value=L.sat ?? 1; }
   render(t) { this.film.uniforms.t.value=t%7; this.c.render(); }
@@ -492,7 +492,7 @@ const H = { x:0, y:0, z:6, vy:0, on:true, face:0, sp:0, safe:[0,0,6], air:0 }, C
 let coarse = matchMedia('(pointer:coarse)').matches;
 function setup() {
   R = new THREE.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' }); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; bakeAll(R, window.__tex || (coarse ? 1024 : 2048));
-  S = new THREE.Scene(); cam = new THREE.PerspectiveCamera(46,1,.1,900); sky = new Sky(); S.add(sky.m); sun = new THREE.DirectionalLight(0xffffff,3); sun.castShadow = true; sun.shadow.mapSize.set(coarse?1536:3072,coarse?1536:3072); const c = sun.shadow.camera; c.left = c.bottom = -21; c.right = c.top = 21; c.near = 1; c.far = 130; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 3; S.add(sun, sun.target); hemi = new THREE.HemisphereLight(0x9ab4cc, 0x4a3a2c, 0); S.add(hemi); lamp = new THREE.PointLight(0xffb070, 0, 17, 1.5); S.add(lamp);
+  S = new THREE.Scene(); cam = new THREE.PerspectiveCamera(46,1,.1,900); sky = new Sky(); S.add(sky.m); sun = new THREE.DirectionalLight(0xffffff,3); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024); const c = sun.shadow.camera; c.left = c.bottom = -21; c.right = c.top = 21; c.near = 1; c.far = 130; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 3; S.add(sun, sun.target); hemi = new THREE.HemisphereLight(0x9ab4cc, 0x4a3a2c, 0); S.add(hemi); lamp = new THREE.PointLight(0xffb070, 0, 17, 1.5); S.add(lamp);
   World.lite = coarse || O.detail < 1; post = new Post(R, S, cam, sun); fxInit(); size();
 }
 const RES = [0, 1080, 1440, 2160];

@@ -69,7 +69,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('apexrallyx.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('apexrallyx.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
 };
-const S = Object.assign({ renderer: 'webgpu', loc: 0, stage: 0, county: 19, seed: null, time: 'auto', car: 0, quality: 'low', voice: false, sound: true, units: 'kmh', level: 'club', blur: true, cam: 0, look: 'off', mode: '3d', v2: 0 }, store.get('settings', {}));
+const S = Object.assign({ renderer: 'webgl', loc: 0, stage: 0, county: 19, seed: null, time: 'auto', car: 0, quality: 'low', voice: false, sound: true, units: 'kmh', level: 'club', blur: true, cam: 0, look: 'off', mode: '3d', v2: 0 }, store.get('settings', {}));
 { const q = new URLSearchParams(location.search); if (q.has('2d')) S.mode = '2d'; else if (q.has('3d')) S.mode = '3d'; } // links can open either mode: ?2d or ?3d
 const is2D = () => S.mode === '2d';
 // 2D mode has every 3D view, in the same order, followed by the flat ones seen from above
@@ -119,6 +119,7 @@ function seasonLoc(loc) {
 }
 const groundKey = () => { const T = TIMES[timeId()]; return (T.season || '') + ':' + ((T.wx || {}).grip || 1); };
 
+if (!S.glFirst) { S.glFirst = 1; S.renderer = 'webgl'; store.set('settings', S); } // WebGL for everybody once; WebGPU stays a choice in the settings
 // ---------------- renderer (WebGPU, with three.js's automatic WebGL 2 fallback) ----------------
 const renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: 'high-performance', forceWebGL: S.renderer === 'webgl' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -148,7 +149,7 @@ const viewCam = () => isFlat() ? flat.cam : camera;
 
 // integrated Intel graphics (HD, UHD and older Iris) can't hold a steady frame rate on Low: start those on Lowest, once
 const gpuName = (() => { try { const g = document.createElement('canvas').getContext('webgl2'), d = g && g.getExtension('WEBGL_debug_renderer_info'); return d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { return ''; } })();
-const weakGPU = /Intel/i.test(gpuName) && !/Arc|Iris\(R\) Xe|Iris Xe/i.test(gpuName) || /Mali|Adreno [1-5]|PowerVR/i.test(gpuName);
+const weakGPU = true || /Intel/i.test(gpuName) && !/Arc|Iris\(R\) Xe|Iris Xe/i.test(gpuName) || /Mali|Adreno [1-5]|PowerVR/i.test(gpuName);
 if (weakGPU && S.liteCars === undefined) { S.liteCars = true; store.set('settings', S); } // light versions of the vehicles, on those chips
 if (weakGPU && !S.weakSet) { S.weakSet = 1; if (S.quality === 'low' || S.quality === 'auto' || S.quality === 'medium') S.quality = 'lowest'; store.set('settings', S); }
 const autoQ = () => weakGPU ? 'lowest' : isTouch ? 'low' : 'medium';
@@ -490,7 +491,7 @@ async function loadStage() {
   { const k = reliefState.last, el = $('hillCredit'); if (el) el.textContent = k === 'live' ? 'The hills are the real ones too, from public elevation tiles. Scenery and traffic are generated.' : k === 'baked' ? "The hills are the real ones too, from the road's own file. Scenery and traffic are generated." : 'Hills, scenery and traffic are generated.'; }
   $('gpuInfo').textContent = world.gpu && world.gpu.ok
     ? `WebGPU compute is on (${world.gpu.name}). Last terrain build: ${Math.round(world.terrainMs)} ms on the GPU.`
-    : `WebGPU isn't available in this browser, so stages are built in JavaScript (last terrain build: ${Math.round(world.terrainMs)} ms).`;
+    : `WebGPU is switched off or this browser does not have it, so stages are built in JavaScript (last terrain build: ${Math.round(world.terrainMs)} ms).`;
   // put the car on the new start line before anything simulates again; physics stays frozen until then
   skids.clear(); particles.clear();
   world.setArt(artNow()); stageGround = groundKey();
@@ -1423,9 +1424,10 @@ function tick(dt, draw) {
     if (steps >= 40) acc = 0;
     const hit = Math.max(world.collide(veh), world.trafficHit(veh), law && state === 'race' ? law.hit(veh) : 0);
     showInterpolated();
-    if (hit > 3) { audio.impact(hit); if (life) life.impact(hit); rig.shake = Math.min(3, rig.shake + hit * 0.15); }
+    if (hit > 3) { window.Rumble&&Rumble.hit(hit / 14, hit / 20, 180); audio.impact(hit); if (life) life.impact(hit); rig.shake = Math.min(3, rig.shake + hit * 0.15); }
     // suspension jolts feed the camera shake
     let jolt = 0; for (const w of veh.wheels) jolt = Math.max(jolt, Math.abs(w.compVel));
+    if (jolt > 2.4 && state === 'race') window.Rumble&&Rumble.hit(jolt / 9, jolt / 7, 90);
     rig.shake = Math.min(3, rig.shake + Math.max(0, jolt - 0.6) * 0.04 + veh.scrape * 2);
     syncCar(dt);
     if (state !== 'menu') wheelFx(dt, false);
@@ -1830,14 +1832,14 @@ async function start(data) {
   if (!WVI && isWVI()) S.loc = 0;
   if (isWVI() && !WVI[S.stage]) S.stage = 0;
   clsSel = CARS[S.car].cls;
-  bootProg(0.04, 'Starting the WebGPU renderer');
+  bootProg(0.04, 'Starting the renderer');
   await renderer.init();
   const webgpu = !!renderer.backend.isWebGPUBackend;
   $('rendInfo').textContent = webgpu ? 'Rendering with WebGPU.' : S.renderer === 'webgl' ? 'Rendering with WebGL 2, as chosen.' : "Rendering with WebGL 2, because this browser doesn't offer WebGPU.";
   $('rendRow').innerHTML = [['webgpu', 'WebGPU'], ['webgl', 'WebGL 2']].map(([k, l]) => `<button class="chip${S.renderer === k ? ' on' : ''}" data-r="${k}">${l}</button>`).join('');
   $('rendRow').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.r === S.renderer) return; S.renderer = b.dataset.r; saveSettings(); location.reload(); };
   bootProg(0.06, 'Checking for WebGPU compute');
-  world.gpu = await Promise.race([initGPU(), new Promise(r => setTimeout(() => r(null), 4000))]);
+  world.gpu = S.renderer === 'webgl' ? null : await Promise.race([initGPU(), new Promise(r => setTimeout(() => r(null), 4000))]);
   bootProg(0.1, 'Building car');
   await spawnCar();
   renderer.setAnimationLoop(frame);

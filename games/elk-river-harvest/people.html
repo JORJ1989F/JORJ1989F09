@@ -15,7 +15,7 @@
 <script>
 const rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.setSize(innerWidth,innerHeight);rd.outputEncoding=THREE.sRGBEncoding;rd.shadowMap.enabled=true;document.body.appendChild(rd.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fb7c9);sc.fog=new THREE.Fog(0x9fb7c9,30,70);sc.add(new THREE.HemisphereLight(0xdfeaff,0x5a4a3a,.7));
-const sun=new THREE.DirectionalLight(0xfff2dd,.95);sun.position.set(-12,20,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sc.add(sun);
+const sun=new THREE.DirectionalLight(0xfff2dd,.95);sun.position.set(-12,20,-8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sc.add(sun);
 const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:0x5f7a45}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
 const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,200);let yaw=Math.PI,pit=.25,dist=22;
 let people=[];let seed0=1;

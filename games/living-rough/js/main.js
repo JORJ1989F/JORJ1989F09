@@ -45,7 +45,7 @@ class Game{
     this._f=t=>this.frame(t);requestAnimationFrame(this._f);
   }
   /** First guess at a picture level from the graphics chip; then the frame time decides. */
-  guess(){try{const gl=this.renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info'),n=e?String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|software/i.test(n))return 'low';if(/mali-[gt]?[1-6]|adreno \(tm\) [1-5]|powervr|hd graphics|uhd graphics [56]/i.test(n)||(matchMedia('(pointer:coarse)').matches&&!/apple/i.test(n)))return 'medium';}catch(e){}return 'high';}
+  guess(){return 'low';try{const gl=this.renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info'),n=e?String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|software/i.test(n))return 'low';if(/mali-[gt]?[1-6]|adreno \(tm\) [1-5]|powervr|hd graphics|uhd graphics [56]/i.test(n)||(matchMedia('(pointer:coarse)').matches&&!/apple/i.test(n)))return 'medium';}catch(e){}return 'high';}
   /** Keep it smooth: drop the resolution a little when frames run long, raise it again when there is room. */
   pace(dt){
     if(document.hidden||dt>.09&&this.ftT<1){this.ftT+=dt;return;}this.ft+=(dt*1000-this.ft)*.05;this.ftT+=dt;if(this.ftT<2.5)return;

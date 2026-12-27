@@ -169,7 +169,7 @@ async function boot(d) {
   try { await Promise.race([document.fonts.load('700 40px "Barlow Semi Condensed"'), new Promise(r=>setTimeout(r,1500))]); } catch {}
   await new Promise(r=>setTimeout(r,30));
   try { world = new World(cv); } catch (e) { $('loadt').textContent = 'This game needs WebGL 3D graphics, and this browser has it turned off.'; console.error(e); return; }
-  views = [new BoardView(world, 0), new BoardView(world, 7)]; world.boards = views; world.setQuality(D.qual>=0 ? D.qual : coarse ? 1 : 2); show('title'); world.cp = { ...world.to }; window.lantern = { world, begin, advance, get G() { return G; }, show, D };
+  views = [new BoardView(world, 0), new BoardView(world, 7)]; world.boards = views; world.setQuality(D.qual>=0 ? D.qual : 0); show('title'); world.cp = { ...world.to }; window.lantern = { world, begin, advance, get G() { return G; }, show, D };
   if (!window.__still) requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot(() => ({ run:snap() || saved }));

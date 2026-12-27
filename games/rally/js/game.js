@@ -18,7 +18,7 @@ const CAMS = [
 
 const game = window.game = {
   state: 'boot', mode: 'demo', time: 0, pen: 0, acc: 0, camI: 0, lastStage: 0, wv: [], packs: [], scale: 1, slow: 0, previews: [],
-  set: { fps: 0, vehicle: 'rally', paint: 0, sky: 'default', livery: 0, level: 'club', gears: 'auto', steerHelp: 1, stab: 1, voice: 1, lead: 1, vol: 0.8, quality: 'med', units: 'kmh', ghost: 1, dead: 0.08, curve: 1.35, rumble: 1 },
+  set: { fps: 0, vehicle: 'rally', paint: 0, sky: 'default', livery: 0, level: 'club', gears: 'auto', steerHelp: 1, stab: 1, voice: 1, lead: 1, vol: 0.8, quality: 'low', units: 'kmh', ghost: 1, dead: 0.08, curve: 1.35, rumble: 1 },
   data: { best: {}, rally: null },
   spec() { return VEHICLES.find(v => v.id === this.set.vehicle) || VEHICLES[0]; },
   def(i) { return i < 5 ? STAGES[i] : countyDef(this.wv[i - 5], i - 5, this.mode === 'rally' || !this.set.sky ? 'default' : this.set.sky); },

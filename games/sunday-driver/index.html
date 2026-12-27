@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../shared/gamekit.js" data-game="sunday-driver" data-move="wasd" data-btn="Brake:Space,Act:KeyE,Duty:KeyF,Siren:KeyQ,View:KeyC,Reset:KeyR"></script>
+<head><script src="../shared/gamekit.js" data-game="sunday-driver" data-move="wasd" data-btn="Brake:Space,Act:KeyE,Duty:KeyF,Siren:KeyQ,View:KeyC,Reset:KeyR" data-look="cap:0.8"></script>
+<script src="../shared/rumble.js"></script>
 <script src="../shared/pop.js"></script><script src="../shared/hubpad.js" data-app="sunday-driver"></script><script src="../shared/remote.js" data-store="add" data-dir="sunday-driver" data-paths="maps/tiles/"></script>
 <!-- Produced by Jack Orville Rose Jr -->
 <meta name="author" content="Jack Orville Rose Jr">
@@ -2475,7 +2476,7 @@ const act=(id,cat,grp,label,desc,btn,run,x)=>_o(Object.assign({id,cat,grp,label,
 const pct=v=>Math.round(v*100)+'%',fx=v=>v.toFixed(2)+'×',x1=v=>v.toFixed(1)+'×';
 // --- Graphics
 const GFX_PRE={low:{resScale:0.6,drawDist:0.55,fogDist:0.6,fpsCap:30,autoPerf:true,sunPow:1,nightWin:0.6,rainSize:1},medium:{resScale:0.8,drawDist:0.8,fogDist:0.85,fpsCap:60,autoPerf:true},high:{resScale:1,drawDist:1,fogDist:1,fpsCap:0,autoPerf:true},ultra:{resScale:1.5,drawDist:1.4,fogDist:1.5,fpsCap:0,autoPerf:false}};
-sel('gfxPreset','graphics','Quality','Graphics preset','One tap sets resolution, draw distance, fog and frame cap.','high',[['low','Low'],['medium','Medium'],['high','High'],['ultra','Ultra'],['custom','Custom']],v=>{if(v!=='custom'&&GFX_PRE[v])for(const k in GFX_PRE[v])setOpt(k,GFX_PRE[v][k],true);});
+sel('gfxPreset','graphics','Quality','Graphics preset','One tap sets resolution, draw distance, fog and frame cap.','low',[['low','Low'],['medium','Medium'],['high','High'],['ultra','Ultra'],['custom','Custom']],v=>{if(v!=='custom'&&GFX_PRE[v])for(const k in GFX_PRE[v])setOpt(k,GFX_PRE[v][k],true);});
 rng('resScale','graphics','Quality','Resolution scale','Render sharpness. Lower is faster, higher is crisper.',1,0.4,2,0.05,pct,v=>{renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio||1,2)*v,0.4,3));renderer.setSize(innerWidth,innerHeight);});
 rng('drawDist','graphics','Quality','Draw distance','How far the world is drawn.',1,0.4,1.6,0.05,pct,v=>{camera.far=Math.max(900,3200*Math.min(v,1));camera.updateProjectionMatrix();});
 rng('fogDist','graphics','Quality','Fog distance','Distance at which the world fades into haze.',1,0.3,2.5,0.05,pct,()=>{});
@@ -2609,6 +2610,7 @@ function setOpt(id,v,silent){const o=OPT[id];if(!o)return;if(o.type==='range')v=
   if(['dmg','fuelUse','wantedMul','traffic'].includes(id)&&SET.difficulty!=='custom')SET.difficulty='custom';}
  if(!o.volatile)persistSet();if(window.HUB)window.HUB.rowUpdate(id);}
 function loadSettings(){let j=null;try{j=JSON.parse(localStorage.getItem(SET_KEY)||'null');}catch(e){}
+ if(!j||!j._light)j=Object.assign({},j||{},GFX_PRE.low,{gfxPreset:'low'});SET._light=1; // everybody starts on Low once; any level can still be picked
  if(j&&typeof j==='object')for(const k in j){const o=OPT[k];if(!o||o.type==='action'||o.volatile)continue;let v=j[k];if(o.type==='range'&&typeof v==='number')SET[k]=clamp(v,o.min,o.max);else if(o.type==='toggle'&&typeof v==='boolean')SET[k]=v;else if(o.type==='select'&&typeof o.opts!=='function'&&o.opts.some(q=>String(q[0])===String(v)))SET[k]=o.opts.find(q=>String(q[0])===String(v))[0];}}
 function applyAllSettings(){for(const o of OPTS){if(o.type==='action')continue;if(o.volatile&&o.get){SET[o.id]=o.get();continue;}if(o.id==='gfxPreset'||o.id==='difficulty')continue;try{o.apply&&o.apply(SET[o.id]);}catch(e){console.warn('apply',o.id,e);}}}
 function imgFx(){const c=$('gl');if(!c)return;const f={none:'',protan:'url(#cb-protan)',deutan:'url(#cb-deutan)',tritan:'url(#cb-tritan)',mono:'grayscale(1)',warm:'sepia(.25) saturate(1.1)',cool:'hue-rotate(12deg) saturate(.95)'}[SET.colorFx]||'';c.style.filter='brightness('+SET.bright+') contrast('+SET.contrast+') saturate('+SET.sat+') '+f;}
@@ -2908,7 +2910,7 @@ function ctlInput(dt){dt=Math.min(dt,0.05);/*C:Input timestep is clamped so a fr
  /*C:Counter-steer assist nudges against a slide above 35 km/h*/if(CT.assist>=2&&S.v.kind==='car'&&spd>10&&S.slip>3&&Math.abs(S.vL)>1.5){CT.st-=Math.sign(S.vL)*Math.min(0.25,Math.abs(S.vL)*0.03)*dt*8*(rs===0?1:0.4);CT.st=clamp(CT.st,-1,1);}
  /*C:Steering is held steady for 0.15 s when a key is tapped at speed so tiny taps are not twitchy*/if(rs!==0&&spd>20&&CT.steerHold<0.15){CT.steerHold+=dt;CT.st*=0.85;}else if(rs===0)CT.steerHold=0;
  /*C:Steering is limited in reverse above 8 m/s*/if(S.vF<-8)CT.st=clamp(CT.st,-0.5,0.5);
- /*C:Gamepad rumble on collisions and wheel slip*/if(gp){const g=safeGP();if(g&&g.vibrationActuator&&CT.crashT>0.3){try{g.vibrationActuator.playEffect('dual-rumble',{duration:150,strongMagnitude:0.8*IV('gRumble'),weakMagnitude:0.5*IV('gRumble')});}catch(e){}}}
+ window.Rumble&&Rumble.last==='touch'&&CT.crashT>.3&&Rumble.phone(.8,150);/*C:Gamepad rumble on collisions and wheel slip*/if(gp){const g=safeGP();if(g&&g.vibrationActuator&&CT.crashT>0.3){try{g.vibrationActuator.playEffect('dual-rumble',{duration:150,strongMagnitude:0.8*IV('gRumble'),weakMagnitude:0.5*IV('gRumble')});}catch(e){}}}
  if(CT.cruiseOn&&Math.abs(CT.st)>0.8&&spd>20)CT.cruiseOn=false;/*C:Cruise drops on sharp steering*/
  if(CT.assist>=2&&Math.abs(S.vF)<0.3&&rt===0&&rb===0&&!rh&&S.v.kind==='car'&&S.vF<=0){CT.brk=0;S.vF=0;}/*C:Auto-hold keeps the car still when stopped (never rolls it backwards)*/
  if(CT.assist>=1&&CT.brk>0.5&&Math.abs(CT.st)>0.5&&spd>15)CT.brk*=0.85;/*C:Trail-brake limiter keeps grip while braking and turning hard*/

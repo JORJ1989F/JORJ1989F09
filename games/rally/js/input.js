@@ -102,7 +102,7 @@ const Input = {
     if (got) { const m = JSON.parse(JSON.stringify(this.map())); if (got.k === 'b') for (const a in m) if (a !== c.action && m[a] && m[a].k === 'b' && m[a].i === got.i) m[a] = m[c.action] && m[c.action].k === 'b' ? m[c.action] : null; m[c.action] = got; this.binds[p.id] = m; this.capture = null; for (const a of [...TAPS, 'm0', 'm1', 'm9']) this.prev[a] = true; c.done(got); }
   },
 
-  rumble(strong, weak, ms, trig = 0) {
+  rumble(strong, weak, ms, trig = 0) {window.Rumble&&Rumble.phone(strong,ms);
     if (this.device !== 'pad' || !this.pad || this.rumbleGain <= 0) return; const now = performance.now(); const pri = strong + weak; if (now < (this.rumEnd || 0) - 25 && pri < (this.rumPri || 0)) return;
     this.rumEnd = now + ms; this.rumPri = pri; const g = this.rumbleGain, a = this.pad.vibrationActuator;
     try {

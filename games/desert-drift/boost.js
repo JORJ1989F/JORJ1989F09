@@ -12,7 +12,7 @@
   }
   if (!/[?&]res=full/.test(location.search)) {
     const real = () => d.get.call(window), d = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || { get: () => 1 };
-    let k = 1; const top = () => Math.min(real(), Math.sqrt(1600 * 900 / Math.max(1, innerWidth * innerHeight)));
+    let k = 1; const top = () => Math.min(real(), Math.sqrt(1280 * 720 / Math.max(1, innerWidth * innerHeight)));
     try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.max(.4, top() * k) }); } catch (e) { }
     let n = 0, t0 = 0, good = 0, hold = 0; const tick = t => {
       requestAnimationFrame(tick); n++; if (!t0 || document.hidden || t - t0 > 4000) { t0 = t; n = 0; return; } if (t - t0 < 1500) return;

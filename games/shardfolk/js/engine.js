@@ -18,7 +18,7 @@ export const save = (() => { let d = {}; try { d = JSON.parse(localStorage.getIt
 export const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const qs = new URLSearchParams(location.search);
 export const SHOT = qs.has('shot'), LITE = qs.has('lite') && !SHOT;           // used by the test runner, which has no graphics card
-export const LIGHT = LITE || (!SHOT && (save.detail || (matchMedia('(pointer: coarse)').matches ? 'light' : 'full')) === 'light'); // lighter scenery for smaller machines
+export const LIGHT = LITE || (!SHOT && (save.detail || (matchMedia('(pointer: coarse)').matches ? 'light' : 'light')) === 'light'); // lighter scenery for smaller machines
 export const RES = { auto: 0, '720p': 720, '1080p': 1080, '1440p': 1440, '4K': 2160 };
 
 // ---------- renderer ----------
@@ -112,7 +112,7 @@ export const size = () => ({ W, H, aspect: innerWidth / innerHeight });
 function build(w, h) { if (w === W && h === H) return; W = w; H = h; for (const t of [main, ao, ao2, ...chain, ...ups]) t && (t.depthTexture?.dispose(), t.dispose()); R.setSize(w, h, false);
   const dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType; main = rt(w, h, { samples: LITE ? 2 : (h > 1500 ? 2 : 4), depthBuffer: true, depthTexture: dt }); chain = []; ups = []; for (let i = 1; i < 7; i++) chain.push(rt(w >> i, h >> i)); for (let i = 1; i < 6; i++) ups.push(rt(w >> i, h >> i)); const o = { type: THREE.UnsignedByteType }; ao = rt(w >> 1, h >> 1, o); ao2 = rt(w >> 1, h >> 1, o); }
 // automatic resolution: climbs toward 4K on a fast machine and steps down when frames run long
-const STEPS = [600, 720, 900, 1080, 1260, 1440, 1800, 2160]; let auto = 3, slow = 0, fast = 0;
+const STEPS = [600, 720, 900, 1080, 1260, 1440, 1800, 2160]; let auto = 1, slow = 0, fast = 0;
 export function fit(ms) { let h; const want = RES[save.res]; const asp = innerWidth / Math.max(1, innerHeight);
   if (LITE || SHOT) h = +(qs.get('h') || 720); else if (want) h = want; else { const cap = STEPS.findIndex(s => s >= Math.min(2160, innerHeight * Math.max(1, devicePixelRatio) * .98)); const top = cap < 0 ? STEPS.length - 1 : cap; if (ms) { slow = ms > 20 ? slow + 1 : Math.max(0, slow - 2); fast = ms < 17.4 ? fast + 1 : 0; if (slow > 40 && auto > 0) { auto--; slow = 0; fast = -900; } else if (fast > 240 && auto < top) { auto++; fast = 0; } } auto = Math.min(auto, top); h = STEPS[auto]; }
   let w = Math.round(h * asp); if (w > 3840) { h = Math.round(h * 3840 / w); w = 3840; } if (asp < 1) { const k = Math.min(1, 1.2 * h / w / 1.6); if (k < 1) { w = Math.round(w * k); h = Math.round(h * k); } } build(w & ~1, h & ~1); }

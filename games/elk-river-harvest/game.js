@@ -573,7 +573,7 @@ cam2.up.set(0,0,-1);
 let camera=cam3;
 const hemi=new THREE.HemisphereLight(0xffffff,0x444444,.8); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1); scene.add(sun); scene.add(sun.target);
-sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0006; sun.shadow.normalBias=.4;
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-0.0006; sun.shadow.normalBias=.4;
 {const c=sun.shadow.camera; c.left=-110;c.right=110;c.top=110;c.bottom=-110;c.near=10;c.far=700;}
 const maxAniso=renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4;
 
@@ -1160,7 +1160,7 @@ function moveCar(dt){
     CAR.spin+=CAR.v*h/(D.r||.38);
   }
   // impact response once per frame
-  if(hitTot>0){const sp=Math.abs(CAR.v);if(sp>1){CAR.v*=Math.max(.3,.62-Math.min(.2,hitTot*.4));}else CAR.v*=.7;if(sp>8)CAR.shake=Math.min(1,sp/25);}
+  if(hitTot>0){const sp=Math.abs(CAR.v);if(sp>1){CAR.v*=Math.max(.3,.62-Math.min(.2,hitTot*.4));}else CAR.v*=.7;if(sp>8)CAR.shake=Math.min(1,sp/25);window.Rumble&&Rumble.shake(Math.min(1,sp/22));}
   CAR.shake=(CAR.shake||0)*Math.exp(-6*dt);
   CAR.x=clamp(CAR.x,W.bounds[0]+6,W.bounds[2]-6);CAR.z=clamp(CAR.z,W.bounds[1]+6,W.bounds[3]-6);
   // vehicle-specific: bikes lean into corners

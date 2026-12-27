@@ -4,7 +4,7 @@ export class Pad{
   key(code,up){const e=new KeyboardEvent(up?'keyup':'keydown',{code,bubbles:true,cancelable:true});window.dispatchEvent(e);}
   hold(code,on){if(on===this.keys.has(code))return;if(on){this.keys.add(code);this.key(code);}else{this.keys.delete(code);this.key(code,true);}}
   release(){for(const k of [...this.keys])this.hold(k,false);}
-  buzz(a=.4,ms=90){const p=this.cur;try{if(p&&p.vibrationActuator)p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:a*.6}).catch(()=>{});}catch(e){}}
+  buzz(a=.4,ms=90){window.Rumble&&Rumble.phone(a,ms);const p=this.cur;try{if(p&&p.vibrationActuator)p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:a*.6}).catch(()=>{});}catch(e){}}
   items(){const r=[document.getElementById('dlg'),document.getElementById('panel')].find(x=>x.classList.contains('on'));return r?[...r.querySelectorAll('button:not(:disabled),input,select')].filter(e=>e.offsetParent&&!e.classList.contains('x')):[];}
   nav(dx,dy){const L=this.items();if(!L.length)return;const a=document.activeElement;if(!L.includes(a)){L[0].focus();return;}
     if(dx&&(a.type==='range'||a.tagName==='SELECT')){if(a.type==='range'){a.value=Number(a.value)+dx*Number(a.step||1)*2;a.dispatchEvent(new Event('input'));}else{a.selectedIndex=Math.max(0,Math.min(a.options.length-1,a.selectedIndex+dx));a.dispatchEvent(new Event('change'));}return;}
