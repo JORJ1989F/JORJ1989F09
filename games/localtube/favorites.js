@@ -1,4 +1,5 @@
 "use strict";
+/* Favorites, their folders, and the file they are saved to. Produced by Jack Orville Rose Jr */
 
 const favItems = new Map();
 const favFolders = new Set();
@@ -14,10 +15,10 @@ let favDraggedFolder = null;
 let favStorageWarning = false;
 
 function normalizeFavoriteFolder(path) {
-  if (typeof path !== "string" || path.length > 2000) throw new Error("Invalid favorites folder path.");
+  if (typeof path !== "string" || path.length > 2000) throw new Error("That folder name is too long.");
   if (!path) return "";
   const parts = path.split("/");
-  if (parts.length > 64 || parts.some((part) => !part || part !== part.trim() || [".", ".."].includes(part) || part.includes(String.fromCharCode(92)) || Array.from(part).some((char) => char.charCodeAt(0) < 32))) throw new Error("Use folder names separated by /, without empty names or dot segments.");
+  if (parts.length > 64 || parts.some((part) => !part || part !== part.trim() || [".", ".."].includes(part) || part.includes(String.fromCharCode(92)) || Array.from(part).some((char) => char.charCodeAt(0) < 32))) throw new Error("Give each folder a name. Use / to put one inside another, and leave out backslashes.");
   return parts.join("/");
 }
 
@@ -27,20 +28,20 @@ function addFavoriteParents(path, folders = favFolders) {
 }
 
 function validateFavoriteManifest(data) {
-  if (!data || data.type !== "airwave-favorites" || data.version !== 1 || !Array.isArray(data.folders) || !Array.isArray(data.items) || data.folders.length > 10000 || data.items.length > 50000) throw new Error("Choose a locatube favorites playlist (version 1).");
+  if (!data || data.type !== "airwave-favorites" || data.version !== 1 || !Array.isArray(data.folders) || !Array.isArray(data.items) || data.folders.length > 10000 || data.items.length > 50000) throw new Error("That isn’t a locatube favorites file.");
   const folders = new Set();
   const items = new Map();
   for (const folder of data.folders) addFavoriteParents(normalizeFavoriteFolder(folder), folders);
   for (const item of data.items) {
-    if (!item || typeof item.name !== "string" || item.name.length > 500 || !isVideo({ name: item.name }) || typeof item.path !== "string" || !item.path || item.path.length > 6000 || typeof item.title !== "string" || item.title.length > 1024 || !Number.isSafeInteger(item.size) || item.size < 0 || !Number.isSafeInteger(item.lastModified) || item.lastModified < 0) throw new Error("The playlist contains an invalid media reference.");
+    if (!item || typeof item.name !== "string" || item.name.length > 500 || !isVideo({ name: item.name }) || typeof item.path !== "string" || !item.path || item.path.length > 6000 || typeof item.title !== "string" || item.title.length > 1024 || !Number.isSafeInteger(item.size) || item.size < 0 || !Number.isSafeInteger(item.lastModified) || item.lastModified < 0) throw new Error("That favorites file is damaged: one of its videos can’t be read.");
     const key = `${item.path}|${item.size}|${item.lastModified}`;
-    if (item.key !== key || items.has(key)) throw new Error("The playlist contains an invalid or duplicate file identifier.");
+    if (item.key !== key || items.has(key)) throw new Error("That favorites file is damaged: a video is listed twice or wrongly.");
     const folder = normalizeFavoriteFolder(item.folder);
     addFavoriteParents(folder, folders);
     const localPath = item.localPath ? vlcFileURL(item.localPath) : "";
     items.set(key, { key, title: item.title, name: item.name, path: item.path, size: item.size, lastModified: item.lastModified, folder, localPath, duration: Number.isFinite(item.duration) && item.duration > 0 ? item.duration : null });
   }
-  if (folders.size > 10000) throw new Error("This playlist contains too many favorites folders.");
+  if (folders.size > 10000) throw new Error("That favorites file has more than 10,000 folders, which is too many.");
   return { folders, items };
 }
 
@@ -54,7 +55,7 @@ function favoriteManifest() {
 function persistFavorites() {
   try { localStorage.setItem("airwave:favorites:v1", JSON.stringify(favoriteManifest())); favStorageWarning = false; }
   catch (error) {
-    if (!favStorageWarning) toast("Favorites work for this session, but local storage is full or unavailable. Export locatube to keep a backup.");
+    if (!favStorageWarning) toast("Your favorites can’t be saved in this browser right now. Use Save favorites file so you don’t lose them.");
     favStorageWarning = true;
   }
 }
@@ -85,29 +86,31 @@ function relinkFavorites() {
   syncFavoriteButtons();
 }
 
-function favoriteButton(video) {
+function favoriteButton(video, labeled = false) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "favorite-toggle";
+  button.className = labeled ? "button favorite-toggle" : "favorite-toggle";
   button.dataset.favoriteKey = video.key;
+  if (labeled) button.dataset.favoriteLabel = "true";
   button.onclick = (event) => { event.stopPropagation(); toggleFavorite(video); };
-  const favorite = favItems.has(favMediaKeys.get(video.key) || video.key);
-  button.textContent = favorite ? "★" : "☆";
-  button.setAttribute("aria-pressed", String(favorite));
-  button.setAttribute("aria-label", (favorite ? "Remove " : "Add ") + video.title + (favorite ? " from favorites" : " to favorites"));
-  button.title = favorite ? "Remove from favorites" : "Add to favorites";
+  drawFavoriteButton(button, video.title);
   return button;
+}
+
+function drawFavoriteButton(button, title) {
+  const favorite = favItems.has(favMediaKeys.get(button.dataset.favoriteKey) || button.dataset.favoriteKey);
+  const words = favorite ? "Remove from favorites" : "Add to favorites";
+  button.innerHTML = icon("star") + (button.dataset.favoriteLabel ? `<span>${favorite ? "In favorites" : "Add to favorites"}</span>` : "");
+  button.disabled = !button.dataset.favoriteKey;
+  button.setAttribute("aria-pressed", String(favorite));
+  if (title) button.dataset.title = title;
+  button.setAttribute("aria-label", button.dataset.title ? `${words}: ${button.dataset.title}` : words);
+  button.title = words;
 }
 
 function syncFavoriteButtons() {
   $("export-playlist").disabled = channels.length === 0 && favItems.size === 0;
-  document.querySelectorAll("[data-favorite-key]").forEach((button) => {
-    const favorite = favItems.has(favMediaKeys.get(button.dataset.favoriteKey) || button.dataset.favoriteKey);
-    button.textContent = favorite ? "★" + (button.dataset.favoriteLabel ? " Favorited" : "") : "☆" + (button.dataset.favoriteLabel ? " Favorite" : "");
-    button.setAttribute("aria-pressed", String(favorite));
-    button.setAttribute("aria-label", favorite ? "Remove from favorites" : "Add to favorites");
-    button.title = favorite ? "Remove from favorites" : "Add to favorites";
-  });
+  document.querySelectorAll("[data-favorite-key]").forEach((button) => drawFavoriteButton(button));
 }
 
 function toggleFavorite(video) {
@@ -165,21 +168,24 @@ function wireFavoriteDrop(element, folder) {
   });
 }
 
+function drawMoveButton() {
+  $("favorite-move-selected").hidden = !favSelected.size;
+  $("favorite-move-selected").textContent = `Move ${favSelected.size} to ${favFolder ? favFolder.split("/").pop() : "All favorites"}`;
+}
+
 function openFavoriteFolder(folder) { favFolder = folder; favPage = 0; favFolderPage = 0; $("search").value = ""; renderFavorites(); }
 
 function renderFavorites() {
   const crumbs = $("favorite-breadcrumbs");
   crumbs.replaceChildren();
   const crumb = (label, path) => {
-    const button = document.createElement("button"); button.className = "quiet"; button.textContent = label; button.onclick = () => openFavoriteFolder(path); wireFavoriteDrop(button, path); crumbs.append(button);
+    const button = document.createElement("button"); button.type = "button"; button.className = "crumb"; button.textContent = label; button.onclick = () => openFavoriteFolder(path); wireFavoriteDrop(button, path); crumbs.append(button);
   };
   crumb("All favorites", "");
   const parts = favFolder.split("/").filter(Boolean);
-  parts.forEach((part, index) => { const separator = document.createElement("span"); separator.textContent = "/"; crumbs.append(separator); crumb(part, parts.slice(0, index + 1).join("/")); });
-  $("favorite-rename-folder").disabled = !favFolder;
-  $("favorite-remove-folder").disabled = !favFolder;
-  $("favorite-move-selected").disabled = !favSelected.size;
-  $("favorite-move-selected").textContent = `Move selected here${favSelected.size ? " (" + favSelected.size + ")" : ""}`;
+  parts.forEach((part, index) => { const separator = document.createElement("span"); separator.textContent = "/"; separator.setAttribute("aria-hidden", "true"); crumbs.append(separator); crumb(part, parts.slice(0, index + 1).join("/")); });
+  $("favorite-rename-folder").hidden = $("favorite-remove-folder").hidden = !favFolder;
+  drawMoveButton();
   $("favorite-export-vlc").disabled = !Array.from(favItems.values()).some((record) => favoriteInFolder(record));
   const query = $("search").value.trim().toLocaleLowerCase();
   const terms = query.split(/\s+/).filter(Boolean);
@@ -190,7 +196,7 @@ function renderFavorites() {
   const folders = $("favorite-folders"); folders.replaceChildren(); folders.hidden = children.length === 0;
   favFolderPage = Math.min(favFolderPage, Math.max(0, Math.ceil(children.length / PAGE_SIZE) - 1));
   children.slice(favFolderPage * PAGE_SIZE, (favFolderPage + 1) * PAGE_SIZE).forEach((path) => {
-    const button = document.createElement("button"); button.className = "favorite-folder"; button.textContent = "▱ " + (query ? path : path.split("/").pop()); button.title = path; button.onclick = () => openFavoriteFolder(path);
+    const button = document.createElement("button"); button.type = "button"; button.className = "favorite-folder"; button.innerHTML = `<span>${escapeHTML(query ? path : path.split("/").pop())}</span><small>${Array.from(favItems.values()).filter((record) => favoriteInFolder(record, path)).length}</small>`; button.title = path; button.onclick = () => openFavoriteFolder(path);
     button.draggable = true;
     button.addEventListener("dragstart", (event) => { favDraggedFolder = path; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/x-airwave-favorite-folder", path); });
     button.addEventListener("dragend", () => { favDraggedFolder = null; });
@@ -199,7 +205,7 @@ function renderFavorites() {
   const folderPages = document.createElement("div"); folderPages.className = "page-controls"; pageControls(folderPages, favFolderPage, children.length, (page) => { favFolderPage = page; renderFavorites(); }); folders.append(folderPages);
   const records = Array.from(favItems.values()).filter((record) => (query ? favoriteInFolder(record) : record.folder === favFolder) && terms.every((term) => `${record.title} ${record.name} ${record.path} ${record.folder}`.toLocaleLowerCase().includes(term)));
   const missing = Array.from(favItems.keys()).filter((key) => !favLinks.has(key)).length;
-  $("favorite-status").textContent = `${favItems.size.toLocaleString()} favorites · ${records.length.toLocaleString()} in this view${missing ? " · " + missing.toLocaleString() + " need their original files re-added to play" : ""}`;
+  $("favorite-status").textContent = favItems.size ? `${records.length === favItems.size ? "" : `${records.length.toLocaleString()} of `}${favItems.size.toLocaleString()} favorite${favItems.size === 1 ? "" : "s"}${missing ? `. ${missing.toLocaleString()} can’t play until you add ${missing === 1 ? "its folder" : "their folders"} again` : ""}` : "";
   const root = $("favorite-items"); root.replaceChildren();
   const list = document.createElement("ul"); list.className = "video-list"; root.append(list);
   favPage = Math.min(favPage, Math.max(0, Math.ceil(records.length / PAGE_SIZE) - 1));
@@ -208,33 +214,44 @@ function renderFavorites() {
     if (link) requestMetadata(link.video);
     const item = document.createElement("li"); item.className = "media-list-item favorite-item";
     const select = document.createElement("input"); select.type = "checkbox"; select.checked = favSelected.has(record.key); select.setAttribute("aria-label", "Select " + record.title + " to move");
-    select.onchange = () => { if (select.checked) favSelected.add(record.key); else favSelected.delete(record.key); $("favorite-move-selected").disabled = !favSelected.size; $("favorite-move-selected").textContent = `Move selected here (${favSelected.size})`; };
-    const play = document.createElement("button"); play.className = "video-row";
+    select.onchange = () => { if (select.checked) favSelected.add(record.key); else favSelected.delete(record.key); drawMoveButton(); };
+    const play = document.createElement("button"); play.type = "button"; play.className = "video-row"; play.title = record.title;
     const duration = link && link.video.duration || record.duration;
-    play.innerHTML = `<span class="video-play" aria-hidden="true">&#9655;</span><span class="video-title">${escapeHTML(record.title)}<small>${escapeHTML(record.folder || "Unfiled")}${link ? "" : " · Re-add file to play"}</small></span><span class="video-duration">${duration ? escapeHTML(durationLabel(duration)) : "Unknown"}</span>`;
-    play.onclick = () => { if (link) playVideo(link.channel, link.video); else { toast("Select the original media file to reconnect this favorite."); $("files-input").click(); } };
+    play.innerHTML = videoRow(link?.video, record.title, link ? record.folder || "Not in a folder" : "Not in the lineup. Pick this to find the file again", duration, "Unknown");
+    if (link) watchStill(play, link.video); else item.classList.add("missing");
+    if (link && link.video === activeVideo) play.setAttribute("aria-current", "true");
+    play.onclick = () => { if (link) playVideo(link.channel, link.video); else { toast(`Pick ${record.name} to connect this favorite again.`); if (window.desktop) addLocation(false); else $("files-input").click(); } };
     item.draggable = true;
     item.addEventListener("dragstart", (event) => { favDraggedKey = record.key; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/x-airwave-favorite", record.key); });
     item.addEventListener("dragend", () => { favDraggedKey = null; });
     item.append(select, play, favoriteButton(link ? link.video : { ...record, file: { name: record.name, size: record.size, lastModified: record.lastModified } }));
     list.append(item);
   });
-  if (!records.length) { const empty = document.createElement("p"); empty.className = "no-results"; empty.textContent = favItems.size ? "No favorites here. Drag favorites into a folder, or select them and use Move selected here." : "Star a video in the library or player to add a favorite."; root.append(empty); }
+  if (!records.length) { const empty = document.createElement("p"); empty.className = "nothing"; empty.textContent = query ? `No favorite called “${query}”.` : favItems.size ? "Nothing in this folder. Tick some favorites, come back here, and press the Move button. Dragging works too." : "No favorites yet. Press the star next to any video and it shows up here."; root.append(empty); }
   const pages = document.createElement("div"); pages.className = "page-controls"; pageControls(pages, favPage, records.length, (page) => { favPage = page; renderFavorites(); }); root.append(pages);
+}
+
+function confirmFirst(title, text, yes) {
+  const dialog = $("confirm-dialog");
+  $("confirm-title").textContent = title;
+  $("confirm-text").textContent = text;
+  $("confirm-yes").textContent = yes;
+  dialog.returnValue = "no";
+  dialog.showModal();
+  return new Promise((resolve) => dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes"), { once: true }));
 }
 
 function initializeFavorites() {
   try {
     const saved = localStorage.getItem("airwave:favorites:v1");
     if (saved) { const parsed = validateFavoriteManifest(JSON.parse(saved)); parsed.folders.forEach((path) => favFolders.add(path)); parsed.items.forEach((item, key) => favItems.set(key, item)); }
-  } catch (error) { toast("Saved favorites could not be loaded. Import an locatube backup to restore them."); }
+  } catch (error) { toast("Your saved favorites couldn’t be read. If you kept a favorites file, open it to get them back."); }
   relinkFavorites();
-  $("player-favorite").onclick = () => toggleFavorite(activeVideo);
   $("favorite-new-folder").onclick = () => {
-    favRenamePath = null; $("favorite-folder-title").textContent = "New favorites folder"; $("favorite-folder-name").value = ""; $("favorite-folder-parent").textContent = "Inside: " + (favFolder || "All favorites") + ". Use / to create subfolders."; $("favorite-folder-name").setCustomValidity(""); $("favorite-folder-dialog").showModal();
+    favRenamePath = null; $("favorite-folder-title").textContent = "New favorites folder"; $("favorite-folder-name").value = ""; $("favorite-folder-parent").textContent = `Goes inside ${favFolder || "All favorites"}. Type a / to make folders within folders.`; $("favorite-folder-name").setCustomValidity(""); $("favorite-folder-dialog").showModal();
   };
   $("favorite-rename-folder").onclick = () => {
-    if (!favFolder) return; favRenamePath = favFolder; $("favorite-folder-title").textContent = "Rename favorites folder"; $("favorite-folder-name").value = favFolder.split("/").pop(); $("favorite-folder-parent").textContent = "Subfolders and favorites will move with it."; $("favorite-folder-name").setCustomValidity(""); $("favorite-folder-dialog").showModal();
+    if (!favFolder) return; favRenamePath = favFolder; $("favorite-folder-title").textContent = "Rename favorites folder"; $("favorite-folder-name").value = favFolder.split("/").pop(); $("favorite-folder-parent").textContent = "Everything inside comes along."; $("favorite-folder-name").setCustomValidity(""); $("favorite-folder-dialog").showModal();
   };
   $("favorite-folder-cancel").onclick = () => $("favorite-folder-dialog").close();
   $("favorite-folder-name").oninput = () => $("favorite-folder-name").setCustomValidity("");
@@ -249,8 +266,8 @@ function initializeFavorites() {
       persistFavorites(); $("favorite-folder-dialog").close(); renderFavorites();
     } catch (error) { $("favorite-folder-name").setCustomValidity(error.message); $("favorite-folder-name").reportValidity(); }
   };
-  $("favorite-remove-folder").onclick = () => {
-    if (!favFolder || !window.confirm("Remove this favorites folder and its subfolders? Its videos stay favorited and move to the parent folder. Original media files are never changed.")) return;
+  $("favorite-remove-folder").onclick = async () => {
+    if (!favFolder || !await confirmFirst(`Remove ${favFolder.split("/").pop()}?`, "The folder and any folders inside it go away. The videos stay in your favorites, one level up.", "Remove folder")) return;
     const from = favFolder; const parent = from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : "";
     for (const record of favItems.values()) if (favoriteInFolder(record, from)) record.folder = parent;
     for (const folder of Array.from(favFolders)) if (folder === from || folder.startsWith(from + "/")) favFolders.delete(folder);
@@ -265,10 +282,11 @@ function initializeFavorites() {
   $("favorite-import-input").onchange = async () => {
     const file = $("favorite-import-input").files[0]; $("favorite-import-input").value = ""; if (!file) return;
     try {
-      if (file.size > 10 * 1024 * 1024) throw new Error("Choose a locatube playlist smaller than 10 MB.");
-      const data = validateFavoriteManifest(JSON.parse(await file.text()));
+      if (file.size > 10 * 1024 * 1024) throw new Error("That file is too big to be a favorites file.");
+      let read; try { read = JSON.parse(await file.text()); } catch (error) { throw new Error("That isn’t a locatube favorites file."); }
+      const data = validateFavoriteManifest(read);
       data.folders.forEach((path) => favFolders.add(path)); data.items.forEach((item, key) => favItems.set(key, item));
-      favFolder = ""; favPage = 0; favFolderPage = 0; relinkFavorites(); persistFavorites(); $("search").value = ""; setView("favorites"); toast(`Imported ${data.items.size.toLocaleString()} favorites. Re-add original media files to reconnect any missing videos.`);
+      favFolder = ""; favPage = 0; favFolderPage = 0; relinkFavorites(); persistFavorites(); $("search").value = ""; setView("favorites"); toast(`Added ${data.items.size.toLocaleString()} favorite${data.items.size === 1 ? "" : "s"} from the file.`);
     } catch (error) { toast(error.message); }
   };
 }

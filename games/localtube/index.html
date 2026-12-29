@@ -5,49 +5,226 @@
 <meta name="author" content="Jack Orville Rose Jr">
 <meta name="producer" content="Produced by Jack Orville Rose Jr">
 
-<meta charset="UTF-8"><script src="../shared/stamp.js" data-updated="2026-12-28 02:40 ET" defer></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<meta charset="UTF-8"><script src="../shared/stamp.js" data-updated="2026-12-29 16:52 ET" defer></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
 <!-- /speed -->
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141612">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18264D">
 <title>locatube</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/archivo-narrow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="favorites.js" defer></script>
 <script src="views.js" defer></script>
 <script src="sources.js" defer></script>
+<script src="player.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <div class="app">
-<header class="header"><a class="brand" href="./" aria-label="locatube home"><span class="brand-mark" aria-hidden="true">l<span></span></span>locatube<span class="brand-period">.</span></a><div class="header-actions"><button class="secondary" id="add-folder"><span aria-hidden="true">＋</span> Add folder</button><button class="secondary" id="add-files" title="MP4, AVI, FLV, MKV, MP3, ISO">Add videos</button><label class="view-selector">View <select id="layout-view" aria-label="Page layout view"></select></label><span class="offline"><i></i>Offline ready</span><button class="secondary" id="save-setup" type="button">Save current setup</button><button class="secondary" id="load-setup" type="button">Load setup</button><input type="file" id="setup-input" accept=".json,application/json" hidden><button class="quiet" id="save-app">Save offline app</button></div></header>
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="locatube, start again"><span id="brand-mark" aria-hidden="true"></span>locatube</a>
+  <div class="tabs" role="tablist" aria-label="Library view">
+    <button id="guide-tab" role="tab" aria-controls="guide-view" aria-selected="true" class="tab">Guide</button>
+    <button id="demand-tab" role="tab" aria-controls="demand-view" aria-selected="false" class="tab">On Demand</button>
+    <button id="favorites-tab" role="tab" aria-controls="favorites-view" aria-selected="false" class="tab">Favorites</button>
+  </div>
+  <label class="search" id="search-wrap"><span class="sr">Find a video</span><input type="search" id="search" placeholder="Find a video"></label>
+  <div class="bar-add">
+    <button class="button main" id="add-folder" type="button">Add folder</button>
+    <button class="button" id="add-files" type="button" title="MP4, MKV, MP3, AVI, FLV, ISO">Add videos</button>
+    <button class="button" id="open-more" type="button" aria-haspopup="dialog">More</button>
+  </div>
+</header>
+
 <main>
-<section class="program-overview" aria-label="Selected program"><div class="program-info"><div class="selected-channel" id="selected-channel">YOUR SCREEN. YOUR COLLECTION.</div><div class="selected-number" id="selected-number"></div><div class="selected-title-row"><h1 id="selected-title">Good things on repeat.</h1><span id="selected-favorite-slot"></span></div><div class="selected-meta" id="selected-meta"></div><p id="selected-description">A little less scrolling. A lot more watching.<br>Add your videos to build a lineup that’s entirely yours.</p></div><div class="preview-panel"><div class="preview-screen" id="preview-screen"><video id="guide-preview" controls playsinline preload="metadata" aria-label="Selected video player"></video><button id="preview-play" disabled aria-label="Watch selected video"><span aria-hidden="true">&#9654;</span><span id="preview-label">Your next watch starts here</span></button></div><div class="preview-caption"><span id="preview-channel">Your local collection</span><span id="clock"></span></div></div></section>
-<section class="library" aria-label="Video library">
-<div class="library-toolbar"><div class="tabs" role="tablist" aria-label="Library view"><button id="guide-tab" role="tab" aria-selected="true" class="tab active">▦ <span>TV Guide</span></button><button id="demand-tab" role="tab" aria-selected="false" class="tab">▤ <span>On Demand</span></button><button id="favorites-tab" role="tab" aria-selected="false" class="tab">&#9734; <span>Favorites</span></button></div><div class="library-meta"><button class="secondary" id="export-playlist">Export VLC playlist</button><span id="library-count">Your personal lineup</span><span class="divider"></span><span class="offline-label">LOCAL FILES</span></div></div>
-
-
-<div class="guide-tools"><div class="lineup-label"><i></i><span id="view-label">CHANNEL GUIDE</span></div><div id="timeline-controls"><input type="date" id="guide-day" aria-label="Guide date"><button class="arrow" id="earlier" aria-label="Earlier programs">‹</button><button class="now-button" id="now">Now</button><button class="arrow" id="later" aria-label="Later programs">›</button></div><label class="search-wrap" hidden id="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Find a video" aria-label="Find a video"></label></div>
-<div id="guide-view" role="tabpanel" aria-labelledby="guide-tab"><div class="guide-scroller" id="guide-scroll"><div class="guide-content"><div class="time-header"><div class="channel-heading"><span id="guide-date"></span><span id="channel-total">00</span></div><div id="times" class="times"></div></div><div id="channel-rows"></div><div class="empty-state" id="empty-state"><div class="empty-icon" aria-hidden="true"><div class="tv-screen"><span></span><span></span><span></span></div><div class="tv-feet"></div></div><h2>Your lineup starts here</h2><button class="primary" id="empty-add"><span aria-hidden="true">＋</span> Choose a video folder</button><span class="empty-note">or drop videos and folders here</span></div></div></div></div>
-<div id="demand-view" role="tabpanel" aria-labelledby="demand-tab" hidden></div>
-<section id="favorites-view" role="tabpanel" aria-labelledby="favorites-tab" hidden><div class="favorites-actions"><button class="secondary" id="favorite-new-folder">New folder</button><button class="secondary" id="favorite-rename-folder">Rename folder</button><button class="secondary" id="favorite-remove-folder">Remove folder</button><button class="secondary" id="favorite-move-selected" disabled>Move selected here</button><button class="secondary" id="favorite-export-vlc">Export VLC</button><button class="secondary" id="favorite-export-airwave">Export locatube</button><button class="secondary" id="favorite-import">Import locatube</button></div><div id="favorite-breadcrumbs" class="favorite-breadcrumbs"></div><p id="favorite-status" role="status"></p><div class="favorites-browser"><div id="favorite-folders" class="favorite-folders"></div><div id="favorite-items"></div></div></section>
-<div id="guide-pages" class="page-controls"></div>
-<div id="new-folder-drop" hidden>Drop here to create a folder</div>
-<div class="library-bottom"><span><i class="tiny-dot"></i> <span id="library-status" role="status">Ready when you are</span></span><span>MEDIA &nbsp; / &nbsp; ON YOUR DEVICE</span></div>
+<section class="overview" aria-label="Selected video">
+  <div class="stage" id="preview-screen" data-kind="mini">
+    <div class="picture"><video id="guide-preview" playsinline preload="metadata" aria-label="Mini player"></video></div>
+  </div>
+  <div class="info">
+    <p class="info-channel"><span id="selected-number"></span> <span id="selected-channel">No channels yet</span></p>
+    <h1 id="selected-title">Add a folder of videos</h1>
+    <p id="selected-meta">Your files stay where they are. Nothing is uploaded.</p>
+    <p id="selected-description"></p>
+    <ol id="selected-next" aria-label="Coming up on this channel"></ol>
+    <div class="info-acts" id="selected-favorite-slot"></div>
+  </div>
 </section>
 
+<section class="library" aria-label="Video library">
+  <div class="tools">
+    <div id="timeline-controls">
+      <div class="steps">
+        <button class="button" id="earlier" type="button">Earlier</button><button class="button" id="now" type="button">Now</button><button class="button" id="later" type="button">Later</button>
+      </div>
+      <input type="date" id="guide-day" aria-label="Guide date">
+      <div class="spans" id="guide-span" role="radiogroup" aria-label="How much time the guide shows"></div>
+    </div>
+    <p id="library-count"></p>
+    <p id="library-status" role="status"></p>
+    <div class="tools-end">
+      <button class="button" id="layout-open" type="button" aria-haspopup="dialog">Layout<span id="layout-name"></span></button>
+      <button class="button" id="export-playlist" type="button">Export VLC playlist</button>
+    </div>
+  </div>
+
+  <div id="guide-view" role="tabpanel" aria-labelledby="guide-tab">
+    <div class="guide-scroll" id="guide-scroll">
+      <div class="guide-content">
+        <div class="guide-head"><div class="corner"><span id="guide-date"></span><b id="clock"></b></div><div id="times" class="times"></div></div>
+        <div id="channel-rows"></div>
+        <div id="now-line" hidden></div>
+        <div id="empty-state">
+          <div class="starter"><span class="channel-number">01</span><button class="button main" id="empty-add" type="button">Add a folder</button><p>Each folder inside it can be a channel, scheduled for the next 30 days.</p></div>
+          <div class="starter"><span class="channel-number">02</span><button class="button" id="empty-files" type="button">Add videos</button><p>Pick single files. Each one gets its own channel.</p></div>
+          <div class="starter"><span class="channel-number">03</span><button class="button" id="empty-setup" type="button">Load a setup</button><p>Bring back the folders from a setup you saved before. Or drop files anywhere on this page.</p></div>
+        </div>
+      </div>
+    </div>
+    <div id="guide-pages" class="page-controls" hidden></div>
+  </div>
+
+  <div id="demand-view" role="tabpanel" aria-labelledby="demand-tab" hidden></div>
+
+  <div id="favorites-view" role="tabpanel" aria-labelledby="favorites-tab" hidden>
+    <div class="favorites-top">
+      <div id="favorite-breadcrumbs" class="favorite-breadcrumbs"></div>
+      <div class="favorites-actions">
+        <button class="button main" id="favorite-move-selected" type="button" hidden>Move selected here</button>
+        <button class="button" id="favorite-new-folder" type="button">New folder</button>
+        <button class="button" id="favorite-rename-folder" type="button" hidden>Rename folder</button>
+        <button class="button" id="favorite-remove-folder" type="button" hidden>Remove folder</button>
+        <button class="button" id="favorite-export-vlc" type="button">Export to VLC</button>
+        <button class="button" id="favorite-export-airwave" type="button">Save favorites file</button>
+        <button class="button" id="favorite-import" type="button">Open favorites file</button>
+      </div>
+    </div>
+    <p id="favorite-status" role="status"></p>
+    <div class="favorites-browser"><div id="favorite-folders" class="favorite-folders"></div><div id="favorite-items"></div></div>
+  </div>
+</section>
 </main>
-<input type="file" id="folder-input" webkitdirectory multiple hidden><input type="file" id="files-input" accept="video/*,audio/mpeg,.mp4,.avi,.flv,.mkv,.mp3,.iso" multiple hidden>
+
+<p class="credit">Produced by Jack Orville Rose Jr</p>
+<input type="file" id="folder-input" webkitdirectory multiple hidden>
+<input type="file" id="files-input" accept="video/*,audio/mpeg,.mp4,.avi,.flv,.mkv,.mp3,.iso" multiple hidden>
+<input type="file" id="setup-input" accept=".json,application/json" hidden>
+<input type="file" id="favorite-import-input" accept=".json,.airwave,application/json" hidden>
 </div>
-<div id="drop-overlay" hidden><div>Drop your collection.<span>Folders become channels. Videos stay local.</span></div></div>
-<dialog id="player-dialog"><div class="player-top"><div><span class="eyebrow" id="player-channel"></span><h2 id="player-title"></h2></div><button class="close-player" id="close-player" aria-label="Close player">×</button></div><video id="player" controls playsinline preload="metadata"></video><div class="player-bottom"><span id="player-position"></span><div class="player-navigation"><button class="secondary favorite-toggle" id="player-favorite" data-favorite-label="true" aria-pressed="false">&#9734; Favorite</button><button class="secondary" id="open-vlc">Open in VLC</button><button class="secondary" id="player-export-playlist">Export playlist</button><button class="secondary" id="previous-video">← Previous channel</button><button class="secondary" id="next-video">Next channel →</button><span class="navigation-divider" aria-hidden="true"></span><button class="secondary" id="previous-program">← Previous program</button><button class="secondary" id="next-program">Next program →</button></div></div><p id="player-error" role="alert" hidden></p><details id="player-demand"><summary>On Demand</summary><label class="player-search-label"><span>Search On Demand</span><input type="search" id="player-search" placeholder="Title, filename, or channel" aria-label="Search On Demand by title, filename, or channel"><output id="player-search-results" aria-live="polite"></output></label><div id="player-demand-list"></div></details></dialog>
-<dialog id="folder-dialog" aria-labelledby="folder-dialog-title"><form id="folder-form"><h2 id="folder-dialog-title">New folder</h2><p id="folder-selection"></p><label for="folder-name">Folder name</label><input id="folder-name" type="text" required maxlength="80" placeholder="My favorites" autocomplete="off"><div class="folder-actions"><button class="secondary" id="cancel-folder" type="button">Cancel</button><button class="primary" type="submit">Create folder</button></div></form></dialog>
-<dialog id="vlc-dialog" aria-labelledby="vlc-title"><form id="vlc-form"><h2 id="vlc-title">Open in VLC</h2><p id="vlc-file"></p><p>Browsers hide full file paths. Enter the original file's full path below. Launch requires VLC and a registered <code>vlc://</code> handler. Otherwise, download the playlist and open it with VLC.</p><label for="vlc-path">Full local file path</label><input id="vlc-path" required placeholder="C:\Videos\Movie.iso or /home/you/Videos/Movie.iso" autocomplete="off"><p class="vlc-note">Playback in VLC is external. locatube cannot read its playback position. Unknown durations use estimated 30-minute guide slots.</p><div class="folder-actions"><button type="button" class="secondary" id="close-vlc">Cancel</button><button type="button" class="secondary" id="vlc-playlist">Download playlist</button><button type="submit" class="primary">Launch VLC</button></div></form></dialog>
-<dialog id="import-dialog" aria-labelledby="import-title"><form method="dialog"><h2 id="import-title">Add video folder</h2><p id="import-count"></p><div class="import-choices"><button class="secondary" value="folder"><strong>Folder channels</strong><span>Keep each folder together as a channel.</span></button><button class="secondary" value="individual"><strong>Individual channels</strong><span>One channel per file, like Add Videos.</span></button></div><div class="folder-actions"><button class="secondary" value="cancel">Cancel</button></div></form></dialog>
-<dialog id="playlist-dialog" aria-labelledby="playlist-title"><form id="playlist-form"><h2 id="playlist-title">Export VLC playlist</h2><label for="playlist-scope">Include</label><select id="playlist-scope"><option value="channel">Current channel lineup</option><option value="all">All added media</option><option value="favorites">Favorites folder (including subfolders)</option></select><p id="playlist-count"></p><label for="playlist-root">Media base folder (full local path)</label><input id="playlist-root" placeholder="C:\Media or /home/you/Media" autocomplete="off"><p id="playlist-path-example"></p><p>For folder imports, enter the parent of your selected folders. For individually selected files, enter the folder containing those files. Paths already set through Open in VLC take priority. Files in unrelated locations need their own VLC paths set first.</p><p>A UTF-8 M3U8 playlist opens in VLC with Media &gt; Open File. It references your original media; it does not copy or upload files.</p><div class="folder-actions"><button class="secondary" type="button" id="cancel-playlist">Cancel</button><button class="primary" type="submit">Download .m3u8</button></div></form></dialog>
-<dialog id="favorite-folder-dialog" aria-labelledby="favorite-folder-title"><form id="favorite-folder-form"><h2 id="favorite-folder-title">New favorites folder</h2><label for="favorite-folder-name">Folder name</label><input id="favorite-folder-name" required maxlength="80" autocomplete="off"><p id="favorite-folder-parent"></p><div class="folder-actions"><button type="button" class="secondary" id="favorite-folder-cancel">Cancel</button><button type="submit" class="primary">Save folder</button></div></form></dialog><input id="favorite-import-input" type="file" accept=".json,.airwave,application/json" hidden>
+
+<div id="new-folder-drop" hidden>Drop here to start a new channel</div>
+<div id="drop-overlay" hidden><p>Drop to add<span>Folders can become channels. Your files stay where they are.</span></p></div>
+
+<dialog id="player-dialog" aria-labelledby="player-title">
+  <div class="player-top">
+    <div class="player-name"><p id="player-channel"></p><h2 id="player-title"></h2></div>
+    <button class="button" id="close-player" type="button">Close</button>
+  </div>
+  <div class="player-body">
+    <div class="stage" id="player-stage" data-kind="full">
+      <div class="picture"><video id="player" playsinline preload="metadata" aria-label="Full view player"></video></div>
+    </div>
+    <aside id="player-demand" aria-label="On Demand" hidden>
+      <label class="player-search-label"><span class="sr">Search On Demand</span><input type="search" id="player-search" placeholder="Title, file name or channel"></label>
+      <output id="player-search-results" aria-live="polite"></output>
+      <div id="player-demand-list"></div>
+    </aside>
+  </div>
+</dialog>
+
+<dialog id="more-dialog" aria-labelledby="more-title">
+  <div class="dialog-top"><h2 id="more-title">More</h2><button class="button" type="button" data-close autofocus>Close</button></div>
+  <dl class="more-list">
+    <div><dt><button class="button" id="open-lineup" type="button">What’s in the lineup</button></dt><dd>See the folders and files you added, and take any of them out.</dd></div>
+    <div><dt><button class="button" id="save-setup" type="button">Save this setup</button></dt><dd id="save-setup-note">Remembers which folders you added, in a small file.</dd></div>
+    <div><dt><button class="button" id="load-setup" type="button">Load a setup</button></dt><dd id="load-setup-note">Opens that file in this same browser and brings the folders back.</dd></div>
+    <div id="get-windows"><dt><a class="button" href="https://jorj1989f.github.io/JORJ1989F10/downloads/#locatube" target="_blank" rel="noopener">Get the Windows app</a></dt><dd>Its own window, no internet needed. It remembers your folders and opens VLC for you.</dd></div>
+    <div id="get-page"><dt><button class="button" id="save-app" type="button">Save as one web page</button></dt><dd>One .html file you can open in Chrome or Edge with no internet.</dd></div>
+  </dl>
+  <h3>Keys</h3>
+  <dl class="keys-list">
+    <div><dt>0 to 9</dt><dd>Type a channel number to tune in</dd></div>
+    <div><dt>Space</dt><dd>Play or pause</dd></div>
+    <div><dt>F</dt><dd>Full screen, on and off</dd></div>
+    <div><dt>V</dt><dd>Switch between mini player and full view</dd></div>
+    <div><dt>Page Up, Page Down</dt><dd>Next or previous channel, while watching big</dd></div>
+    <div><dt>N, P</dt><dd>Next or previous video</dd></div>
+    <div><dt>Left, Right</dt><dd>Back or forward 5 seconds, while watching big</dd></div>
+    <div><dt>Up, Down</dt><dd>Volume, while watching big</dd></div>
+    <div><dt>M</dt><dd>Mute</dd></div>
+  </dl>
+  <p class="made-by">Produced by Jack Orville Rose Jr</p>
+</dialog>
+
+<dialog id="layout-dialog" aria-labelledby="layout-title">
+  <div class="dialog-top"><h2 id="layout-title">Pick a layout</h2><button class="button" type="button" data-close>Close</button></div>
+  <div id="layout-choices"></div>
+</dialog>
+
+<dialog id="lineup-dialog" aria-labelledby="lineup-title">
+  <div class="dialog-top"><h2 id="lineup-title">What’s in the lineup</h2><button class="button" type="button" data-close autofocus>Close</button></div>
+  <p id="lineup-note"></p>
+  <ul id="lineup-list"></ul>
+  <div class="dialog-acts"><button class="button" id="lineup-rescan" type="button" hidden>Look for new videos</button></div>
+</dialog>
+
+<dialog id="folder-dialog" aria-labelledby="folder-dialog-title"><form id="folder-form">
+  <div class="dialog-top"><h2 id="folder-dialog-title">New channel</h2></div>
+  <p id="folder-selection"></p>
+  <label for="folder-name">Channel name</label><input id="folder-name" type="text" required maxlength="80" autocomplete="off" autofocus>
+  <div class="dialog-acts"><button class="button" id="cancel-folder" type="button">Cancel</button><button class="button main" type="submit">Create channel</button></div>
+</form></dialog>
+
+<dialog id="vlc-dialog" aria-labelledby="vlc-title"><form id="vlc-form">
+  <div class="dialog-top"><h2 id="vlc-title">Open in VLC</h2></div>
+  <p id="vlc-file"></p>
+  <p>A web page isn’t told where a file is kept, so paste its full path here. If VLC doesn’t start, download the playlist and open that with VLC instead.</p>
+  <label for="vlc-path">Where the file is</label><input id="vlc-path" required placeholder="C:\Videos\Movie.iso" autocomplete="off" autofocus>
+  <p class="fine">VLC keeps its own place in the video, so locatube can’t resume it for you. The Windows app opens VLC without asking for a path.</p>
+  <div class="dialog-acts"><button type="button" class="button" id="close-vlc">Cancel</button><button type="button" class="button" id="vlc-playlist">Download playlist</button><button type="submit" class="button main">Open VLC</button></div>
+</form></dialog>
+
+<dialog id="import-dialog" aria-labelledby="import-title"><form method="dialog">
+  <div class="dialog-top"><h2 id="import-title">Add this folder</h2></div>
+  <p id="import-count"></p>
+  <div class="import-choices">
+    <button value="folder" autofocus><strong>One channel per folder</strong><span>Keeps each folder’s videos together.</span></button>
+    <button value="individual"><strong>One channel per video</strong><span>Every file gets its own number.</span></button>
+  </div>
+  <div class="dialog-acts"><button class="button" value="cancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="playlist-dialog" aria-labelledby="playlist-title"><form id="playlist-form">
+  <div class="dialog-top"><h2 id="playlist-title">Export VLC playlist</h2></div>
+  <label for="playlist-scope">Which videos</label>
+  <select id="playlist-scope" autofocus><option value="channel">This channel, in playing order</option><option value="all">Everything in the lineup</option><option value="favorites">This favorites folder and the ones inside it</option></select>
+  <p id="playlist-count"></p>
+  <div id="playlist-where">
+    <label for="playlist-root">Folder that holds your media</label>
+    <input id="playlist-root" placeholder="C:\Media" autocomplete="off">
+    <p id="playlist-path-example" class="fine"></p>
+    <p class="fine">If you added a folder, give the folder it sits in. If you added single files, give the folder they are in. Files you already gave a path to in Open in VLC keep that path.</p>
+  </div>
+  <p class="fine">The playlist points at your files. It doesn’t copy or upload them.</p>
+  <div class="dialog-acts"><button class="button" type="button" id="cancel-playlist">Cancel</button><button class="button main" type="submit">Download .m3u8</button></div>
+</form></dialog>
+
+<dialog id="favorite-folder-dialog" aria-labelledby="favorite-folder-title"><form id="favorite-folder-form">
+  <div class="dialog-top"><h2 id="favorite-folder-title">New favorites folder</h2></div>
+  <label for="favorite-folder-name">Folder name</label><input id="favorite-folder-name" required maxlength="80" autocomplete="off" autofocus>
+  <p id="favorite-folder-parent" class="fine"></p>
+  <div class="dialog-acts"><button type="button" class="button" id="favorite-folder-cancel">Cancel</button><button type="submit" class="button main">Save folder</button></div>
+</form></dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><form method="dialog">
+  <div class="dialog-top"><h2 id="confirm-title"></h2></div>
+  <p id="confirm-text"></p>
+  <div class="dialog-acts"><button class="button" value="no" autofocus>Keep it</button><button class="button main" value="yes" id="confirm-yes"></button></div>
+</form></dialog>
+
 <div id="toast" role="status" hidden></div>
-<p style="margin:0;padding:18px 16px 24px;text-align:center;font-size:13px;opacity:.8">Produced by Jack Orville Rose Jr</p>
 </body>
 </html>
