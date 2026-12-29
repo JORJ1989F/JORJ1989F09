@@ -161,6 +161,8 @@ function selectProgram(channel, video, program = null) {
     playbackOwner = null;
   }
   if (selectedVideo !== video) document.body.classList.remove("mini-playing");
+  // The mini player now holds this video, so its buttons must not act on the one before.
+  if (!fullOpen && activeVideo && activeVideo !== video) activeVideo = activeChannel = activeProgram = null;
   if (selectedVideo !== video || selectedProgram?.start !== program?.start) pickedForYou = false;
   selectedVideo = video;
   selectedChannel = channel;

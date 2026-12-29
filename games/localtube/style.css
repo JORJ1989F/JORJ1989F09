@@ -71,6 +71,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #selected-number{color:var(--listing);font-weight:700}
 #selected-number:empty{display:none}
 .info h1{margin:var(--s1) 0 var(--s3);font-size:var(--t-title);line-height:1.08;letter-spacing:-.01em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#selected-meta::first-letter{text-transform:uppercase}
 #selected-meta{font-size:18px;font-weight:600;color:var(--listing)}
 .no-channels #selected-meta{color:var(--ivory);font-weight:400}
 #selected-next{list-style:none;margin:var(--s3) 0 0;padding:0}
