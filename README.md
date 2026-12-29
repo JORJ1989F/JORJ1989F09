@@ -41,3 +41,11 @@ This repo holds 23 games and apps.
 - The `game-data` branch holds the big maps, music, books and models. Games fetch them as they need them. Do not delete it.
 - Some games load files from a neighbour in this repo, so move them together: see the front door's README.
 - Buttons that say "Back to DOS" open `index.html` here, which passes people on to the front door.
+
+## The play box, 4K and the F10 menu
+
+Every game page here loads `games/shared/screen.js` first. It starts the game in a box half as wide and half as high as the screen, sets the picture to 4K detail (full screen is 3840 x 2160, the box is its share of that), and lowers the detail by itself if a game runs slow. Phones and tablets fill the screen and keep the game's own detail.
+
+Press F10, or the button under the box, for the shaders and filters: 2x to 12x upscaling, SuperEagle, 2xSaI, xBR, CRT screens and more (`games/shared/shaders.js`). They are off until you turn them on.
+
+Adding a game: put `<script src="../shared/screen.js" data-game="folder-name"></script>` straight after `<head>`.
