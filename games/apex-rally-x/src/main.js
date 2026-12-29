@@ -1847,7 +1847,7 @@ async function start(data) {
   try { await document.fonts?.load('800 italic 40px "Barlow Condensed"'); } catch (e) {}
   await loadStage();
   booted = true;
-  bootProg(1, 'Waiting for the PIN');
+  bootProg(1, 'Loading');
   await pinReady;
   renderMenu();
   state = 'menu';
