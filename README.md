@@ -19,7 +19,7 @@ This repo holds 23 games and apps.
 | Hawaiʻi Trails | `games/hawaii-trails/` |  |
 | Lantern Lode | `games/lantern-lode/` |  |
 | Living Rough | `games/living-rough/` |  |
-| locatube | `games/localtube/` |  |
+| locatube | `games/localtube/` | Windows app: `source/windows/` |
 | Mothglass | `games/mothglass/` |  |
 | Multicart | `games/multicart/` |  |
 | Omni Race | `games/omni-race/` |  |
