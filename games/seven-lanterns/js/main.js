@@ -98,13 +98,13 @@ if (touch) { $('#touch').hidden = false; const st = $('#stick'); st.style.pointe
 /* a controller in the menus: up and down pick, left and right change a setting, A presses, B goes back */
 function padMenu(q, b, was, dt) {
   const box = !$('#pane').hidden ? $('#pane') : !$('#title').hidden ? $('#title') : !$('#load').hidden ? $('#load') : null; pad.wait = Math.max(0, (pad.wait || 0) - dt); if (!box) { pad.dir = ''; return; }
-  const L = [...box.querySelectorAll('button,select,input')].filter(e => !e.disabled && e.offsetParent), x = q.axes[0] || 0, y = q.axes[1] || 0, d = b(12) || y < -.55 ? 'u' : b(13) || y > .55 ? 'd' : b(14) || x < -.55 ? 'l' : b(15) || x > .55 ? 'r' : ''; if (!L.length) return; let i = L.indexOf(document.activeElement);
+  const L = [...box.querySelectorAll('button,select,input')].filter(e => !e.disabled && e.offsetParent), x = q.axes[0] || 0, y = q.axes[1] || 0, d = b(12) || y < -.55 ? 'u' : b(13) || y > .55 ? 'd' : b(14) || x < -.55 ? 'l' : b(15) || x > .55 ? 'r' : ''; if (!L.length) return; let i = L.indexOf(document.activeElement); const first = Math.max(0, L.findIndex(e => e.matches('.btn:not(.q)')));
   if (d && (d !== pad.dir || !pad.wait)) {
     pad.wait = d === pad.dir ? .14 : .38; const e = L[i], v = d === 'r' ? 1 : -1;
     if ((d === 'l' || d === 'r') && e && e.matches('select,input[type=range]')) { if (e.matches('select')) e.selectedIndex = Math.max(0, Math.min(e.options.length - 1, e.selectedIndex + v)); else v > 0 ? e.stepUp() : e.stepDown(); e.dispatchEvent(new Event('input')); }
-    else { i = i < 0 ? 0 : (i + (d === 'u' || d === 'l' ? -1 : 1) + L.length) % L.length; L[i].focus({ focusVisible: true }); L[i].scrollIntoView({ block: 'nearest' }); snd.play('ui'); }
+    else { i = i < 0 ? first : (i + (d === 'u' || d === 'l' ? -1 : 1) + L.length) % L.length; L[i].focus({ focusVisible: true }); L[i].scrollIntoView({ block: 'nearest' }); snd.play('ui'); }
   } pad.dir = d;
-  if (b(0) && !was[0]) { const e = i < 0 ? L[0] : L[i]; if (!e.matches('select,input[type=range]')) e.click(); }
+  if (b(0) && !was[0]) { const e = i < 0 ? L[first] : L[i]; if (!e.matches('select,input[type=range]')) e.click(); }
   else if (b(1) && !was[1] && box === $('#pane') && mode !== 'done') { box.querySelector('[data-a="b"],[data-a="back"],[data-a="go"]')?.click(); }
 }
 function gamepad(dt) { let q = null; try { q = [...navigator.getGamepads()].find(p => p && p.connected); } catch (e) { } if (!q) return [0, 0]; const dz = v => Math.abs(v) < .16 ? 0 : v, b = i => q.buttons[i] && q.buttons[i].pressed, was = pad.b || {}, now = {}; if (q.axes.some(a => Math.abs(a) > .4) || q.buttons.some(x => x.pressed)) pad.on = true; look[0] += dz(q.axes[2] || 0) * 900 * dt; look[1] += dz(q.axes[3] || 0) * 600 * dt; for (const [i, k] of [[0, 'jump'], [1, 'roll'], [2, 'use'], [3, 'salve'], [7, 'fire'], [6, 'flare'], [5, 'fire']]) { now[i] = b(i); if (now[i] && !was[i]) edge[k] = keys[k] = 1; if (!now[i] && was[i]) keys[k] = 0; } now[9] = b(9); now[8] = b(8); if (now[9] && !was[9]) mode === 'play' ? pause() : mode === 'pause' && resume(); else if (now[8] && !was[8] && !now[9]) mode === 'play' ? map(resume) : mode === 'pause' && $('#map') && resume(); pad.b = now; padMenu(q, b, was, dt); return [dz(q.axes[0]), dz(q.axes[1])]; }
