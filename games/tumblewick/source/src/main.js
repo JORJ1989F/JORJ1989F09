@@ -148,7 +148,7 @@ const _v = new T.Vector3(); function darkness() { const u = mOut.uniforms; if (u
 let slow = 0, good = 0; function adapt(dt) { if (document.hidden || opt.q !== 'auto' || (mode !== 'play' && mode !== 'map')) return; if (dt > 1 / 47) { slow += dt; good = 0; } else { good += dt; slow = Math.max(0, slow - dt * .5); } if (slow > 1.6 && dyn > .5) { dyn = Math.max(.4, dyn * .82); slow = 0; resize(true); } }
 let prev = 0; function frame(ts) { requestAnimationFrame(frame); if (window.__hold) return; const dt = Math.min(.1, (ts - prev) / 1000 || .016); prev = ts; tick(dt); }
 function tick(dt) {
-  now += dt; resize(); pollPad(); adapt(dt); const un = mOut.uniforms;
+  now += dt; resize(); pollPad(); if (mode === 'story' && (press.ok || press.j)) { press.ok = press.j = 0; storyNext(); } adapt(dt); const un = mOut.uniforms;
   if (wipe !== wipeTo) { const d = dt * 2.3; wipe += clamp(wipeTo - wipe, -d, d); if (wipe === 1 && wipeCb) { const f = wipeCb; wipeCb = null; f(); } } un.fade.value = wipe * wipe * (3 - 2 * wipe); if (wipe > 0 && G && V && (mode === 'play' || mode === 'load' || mode === 'clear')) { _v.set(G.p.x, G.p.y + .6, 0).project(cam); un.fc.value.set(_v.x * .5 + .5, _v.y * .5 + .5); } else if (wipe === 0) un.fc.value.set(.5, .5);
   if (mode === 'play' || mode === 'clear') {
     if (mode === 'play' && press.esc) { press.esc = 0; pause(); }
